@@ -22,6 +22,7 @@ const Classifier = () => {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [tableData, setTableData] = useState([]);
+  const [totalPrice, setTotalPrice] = useState(0);
   //const [toast, addToast] = useState();
   //const toaster = useRef(null);
   
@@ -88,6 +89,7 @@ const Classifier = () => {
   const loadTableData = async () => {
     try{
       //setLoading(true);
+      let calculatedTotalPrice = 0;
       const date = {
         startDate: startDate ? formatDate(startDate) : new Date().toISOString().split('T')[0],
         endDate: endDate ? formatDate(endDate) : new Date().toISOString().split('T')[0]
@@ -97,7 +99,8 @@ const Classifier = () => {
       
       classifiers.forEach(classifier => {
         const existingItem = newTableData.find(item => item.date === classifier.created_at);
-        
+        calculatedTotalPrice += (classifier.price * classifier.count);
+
         if (existingItem) {
           existingItem.datas.push({
             employee: classifier.username,
@@ -124,6 +127,7 @@ const Classifier = () => {
       //Set state with the new array
       setCount(0);
       setTableData(newTableData);
+      setTotalPrice(totalPrice);
     } catch (error) {
       console.error('Error loading table data:', error);
     }
@@ -221,6 +225,9 @@ const Classifier = () => {
         </CCol>
         <CCol lg={3}>
           <CButton color="primary" variant="outline" size="lg" onClick={loadTableData}>Search</CButton>
+        </CCol>
+        <CCol lg={3}>
+            <h3>Total Price: ${totalPrice.toFixed(2)}</h3>
         </CCol>
         {/* <CCol className="mb-3" sm={6} lg={4}>
           <CDatePicker onChange={(e) => setStartDate(e.target.value)}/>

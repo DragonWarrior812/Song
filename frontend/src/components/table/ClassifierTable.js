@@ -77,7 +77,7 @@ const ClassifierTable = ({classifierData}) => {
                         return item.datas.map((row, rowIndex) => (
                             <CTableRow key={`${itemIndex}-${rowIndex}`}>
                                 {rowIndex === 0 && (
-                                    <CTableDataCell rowSpan={rows} className="text-center" style={{verticalAlign: 'middle'}}>
+                                    <CTableDataCell rowSpan={rows} className="text-center" style={{backgroundColor: '#2F75B5', verticalAlign: 'middle'}}>
                                         {item.date}
                                     </CTableDataCell>
                                 )}
