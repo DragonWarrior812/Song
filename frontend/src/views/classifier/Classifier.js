@@ -29,9 +29,12 @@ const Classifier = () => {
   const employees = useEmployeeStore(state => state.employees);
   
   useEffect(() => {
-    loadData();
+    // Only load data when employees are available
+    if (employees && employees.length > 0) {
+      loadData();
+    }
     loadTableData();
-  }, []);
+  }, [employees]);  // Re-run when employees changes
   
   // const ToastSuccess = () => {
   //   <CToast autohide={true} visible={true} color="primary" className="text-white align-items-center">
@@ -127,7 +130,7 @@ const Classifier = () => {
       //Set state with the new array
       setCount(0);
       setTableData(newTableData);
-      setTotalPrice(totalPrice);
+      setTotalPrice(calculatedTotalPrice);
     } catch (error) {
       console.error('Error loading table data:', error);
     }
