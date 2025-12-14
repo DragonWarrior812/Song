@@ -229,8 +229,8 @@ const Classifier = () => {
         <CCol lg={3}>
           <CButton color="primary" variant="outline" size="lg" onClick={loadTableData}>Search</CButton>
         </CCol>
-        <CCol lg={3}>
-            <h3>Total Price: ${totalPrice.toFixed(2)}</h3>
+        <CCol lg={3} className="mt-2">
+            <h3>PAGO Total: ${totalPrice.toFixed(2)}</h3>
         </CCol>
         {/* <CCol className="mb-3" sm={6} lg={4}>
           <CDatePicker onChange={(e) => setStartDate(e.target.value)}/>
