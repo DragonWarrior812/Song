@@ -1,0 +1,332 @@
+.datepicker-wrapper {
+  position: relative;
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+}
+
+.datepicker-wrapper.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Label */
+.datepicker-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #eff0f3;
+  margin-bottom: 8px;
+}
+
+.datepicker-label .required {
+  color: #e53e3e;
+  margin-left: 4px;
+}
+
+/* Input Container */
+.datepicker-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: transparent !important;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.datepicker-input-container:hover:not(.error) {
+  border-color: #cbd5e0;
+}
+
+.datepicker-input-container.open {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.datepicker-input-container.error {
+  border-color: #e53e3e;
+}
+
+/* Input */
+.datepicker-input {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  color: #a2a8b4;
+  cursor: pointer;
+  outline: none;
+}
+
+.datepicker-input::placeholder {
+  color: #a0aec0;
+}
+
+.datepicker-input:disabled {
+  cursor: not-allowed;
+  color: #a0aec0;
+}
+
+/* Icons */
+.datepicker-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+}
+
+.datepicker-clear,
+.datepicker-toggle {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 16px;
+  transition: background 0.2s ease;
+}
+
+.datepicker-clear:hover {
+  background: #fee;
+  color: #e53e3e;
+}
+
+.datepicker-toggle:hover:not(:disabled) {
+  background: #edf2f7;
+}
+
+.datepicker-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Error Message */
+.datepicker-error {
+  display: block;
+  font-size: 13px;
+  color: #e53e3e;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* Dropdown */
+.datepicker-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  padding: 16px;
+  z-index: 1000;
+  min-width: 320px;
+  animation: slideDown 0.2s ease;
+}
+
+.datepicker-dropdown.bottom {
+  top: calc(100% + 8px);
+}
+
+.datepicker-dropdown.top {
+  bottom: calc(100% + 8px);
+  animation: slideUp 0.2s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Dropdown Header */
+.datepicker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.datepicker-nav-btn {
+  background: transparent;
+  border: 1px solid #cbd5e0;
+  color: #4a5568;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.datepicker-nav-btn:hover {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.datepicker-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.datepicker-month {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+.datepicker-year {
+  font-size: 13px;
+  color: #718096;
+  font-weight: 500;
+}
+
+.datepicker-today-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 12px;
+}
+
+.datepicker-today-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* Calendar */
+.datepicker-calendar {
+  width: 100%;
+}
+
+.datepicker-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.datepicker-weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4a5568;
+  padding: 6px 0;
+  text-transform: uppercase;
+}
+
+.datepicker-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.datepicker-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: #2d3748;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: white;
+  border: 2px solid transparent;
+}
+
+.datepicker-day:not(.empty):not(.disabled):hover {
+  background: #edf2f7;
+  border-color: #667eea;
+  transform: scale(1.05);
+}
+
+.datepicker-day.empty {
+  cursor: default;
+  background: transparent;
+}
+
+.datepicker-day.today {
+  font-weight: 700;
+  color: #667eea;
+  border-color: #667eea;
+}
+
+.datepicker-day.selected {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: 700;
+  border-color: #667eea;
+}
+
+.datepicker-day.disabled {
+  color: #cbd5e0;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.datepicker-day.disabled:hover {
+  background: white;
+  border-color: transparent;
+  transform: none;
+}
+
+/* Responsive */
+@media screen and (max-width: 480px) {
+  .datepicker-dropdown {
+    left: -16px;
+    right: -16px;
+    min-width: auto;
+  }
+
+  .datepicker-day {
+    font-size: 12px;
+  }
+
+  .datepicker-weekday {
+    font-size: 10px;
+  }
+}
+
+/* Focus visible for accessibility */
+.datepicker-input:focus-visible,
+.datepicker-nav-btn:focus-visible,
+.datepicker-today-btn:focus-visible,
+.datepicker-day:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+

@@ -1,0 +1,74 @@
+.daterange-picker {
+  width: 100%;
+}
+
+.daterange-error-global {
+  background: #fff5f5;
+  border: 1px solid #fc8181;
+  color: #c53030;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.daterange-inputs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: end;
+}
+
+.daterange-input-group {
+  min-width: 0;
+}
+
+.daterange-separator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8px;
+}
+
+.daterange-arrow {
+  font-size: 24px;
+  color: #667eea;
+  font-weight: bold;
+}
+
+.daterange-info {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.daterange-duration {
+  font-size: 14px;
+  color: #4a5568;
+}
+
+.daterange-duration strong {
+  color: #667eea;
+  font-weight: 700;
+}
+
+/* Responsive */
+@media screen and (max-width: 768px) {
+  .daterange-inputs {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .daterange-separator {
+    transform: rotate(90deg);
+    padding: 0;
+  }
+
+  .daterange-arrow {
+    font-size: 20px;
+  }
+}
+
