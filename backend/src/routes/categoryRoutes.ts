@@ -1,6 +1,6 @@
 import express from 'express';
 import {
-  getAllCategories,
+  getCategories,
   getCategoryById,
   createCategory,
   updateCategory,
@@ -13,8 +13,8 @@ const router = express.Router();
 // All routes are protected
 router.use(authenticateToken);
 
-router.get('/', getAllCategories);
-router.get('/:id', getCategoryById);
+router.get('/', getCategories);
+//router.get('/:id', getCategoryById);
 router.post('/', createCategory);
 router.put('/:id', updateCategory);
 router.delete('/:id', deleteCategory);

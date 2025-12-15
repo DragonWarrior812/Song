@@ -6,20 +6,24 @@ import { RowDataPacket, ResultSetHeader } from 'mysql2';
 interface Category extends RowDataPacket {
   id: number;
   name: string;
-  description: string;
-  user_id: number;
-  created_at: Date;
-  updated_at: Date;
+  cla_name: string;
+  cla_id: number;
+  price: number;
 }
 
-export const getAllCategories = async (req: AuthRequest, res: Response): Promise<void> => {
+export const getCategories = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const [categories] = await pool.query<Category[]>(
-      'SELECT * FROM categories WHERE user_id = ? ORDER BY created_at DESC',
-      [req.userId]
+      `SELECT (SELECT name FROM claProcess WHERE id = claCategories.cla_id) as cla_name,
+        claCategories.id,
+        claCategories.cla_id, 
+        claCategories.name,
+        claCategories.price
+      FROM claCategories, claProcess 
+      WHERE claCategories.cla_id = claProcess.id and claProcess.type='cla' 
+      ORDER BY claCategories.cla_id ASC`
     );
-
-    res.json({ categories });
+    res.status(200).json(categories);
   } catch (error) {
     console.error('Get categories error:', error);
     res.status(500).json({ message: 'Server error' });

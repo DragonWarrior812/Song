@@ -52,8 +52,8 @@ const _nav = [
       },
       {
         component: CNavItem,
-        name: 'Production',
-        to: '/production',
+        name: 'Category',
+        to: '/category',
       }
     ]
   }

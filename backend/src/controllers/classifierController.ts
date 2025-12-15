@@ -31,7 +31,6 @@ export const createClassifier = async (req: AuthRequest, res: Response): Promise
 export const getEmployees = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const [employees] = await pool.query<RowDataPacket[]>('SELECT id, username FROM users');
-    console.log('employees--------------', employees);
     res.status(200).json(employees);
   } catch (error) {
     console.error('Get employees error:', error);
@@ -64,11 +63,8 @@ export const getClassifiers = async (req: AuthRequest, res: Response): Promise<v
     // Default to today's date if not provided
     const today = new Date().toISOString().split('T')[0];
     const { startDate, endDate } = req.query;
-    console.log('date--------------', startDate, endDate);
     const startParam = startDate ? startDate : today;
     const endParam = endDate ? endDate : today;
-    // const startDate = date?.startDate as string || today;
-    // const endDate = date?.endDate as string || today;
     const query = `
       SELECT 
         c.id,
@@ -87,7 +83,6 @@ export const getClassifiers = async (req: AuthRequest, res: Response): Promise<v
     `;
 
     const [classifiers] = await pool.query<RowDataPacket[]>(query, [startParam, endParam]);
-    console.log('classifiers--------------', JSON.stringify(classifiers));
     res.status(200).json(classifiers);
   } catch (error) {
     console.error('Get classifiers error:', error);

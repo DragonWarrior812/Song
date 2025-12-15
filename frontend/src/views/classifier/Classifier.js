@@ -241,7 +241,7 @@ const Classifier = () => {
         {/* <PayrollTable /> */}
       </CRow>
       <CRow className="mb-4">
-        { <ClassifierTable classifierData={tableData} /> }
+        <ClassifierTable classifierData={tableData} />
       </CRow>
       {/* <CToaster className="p-3" placement="top-center" push={toast} ref={toaster} /> */}
     </CContainer>

@@ -4,7 +4,7 @@ const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const Classifier = React.lazy(() => import('./views/classifier/Classifier')) //add component for classification
 const ProductionControl = React.lazy(() => import('./views/production/Production')) //add component for production control
 const Employee = React.lazy(() => import('./views/setting/Employee')) //add component for employee
-const Production = React.lazy(() => import('./views/setting/Production')) //add component for production
+const Category = React.lazy(() => import('./views/setting/Category')) //add component for category
 
 const Colors = React.lazy(() => import('./views/theme/colors/Colors'))
 const Typography = React.lazy(() => import('./views/theme/typography/Typography'))
@@ -62,7 +62,7 @@ const routes = [
   { path: '/classifier', name: 'Claseadora', element: Classifier }, //add component for classification
   { path: '/production-control', name: 'Dobladora', element: ProductionControl }, //add component for production control
   { path: '/employee', name: 'Empleado', element: Employee }, //add component for employee
-  { path: '/production', name: 'Produccion', element: Production }, //add component for production
+  { path: '/category', name: 'Categoria', element: Category }, //add component for category
   { path: '/theme', name: 'Theme', element: Colors, exact: true },
   { path: '/theme/colors', name: 'Colors', element: Colors },
   { path: '/theme/typography', name: 'Typography', element: Typography },
