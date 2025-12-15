@@ -29,7 +29,7 @@ const _nav = [
   },
   {
     component: CNavItem,
-    name: 'Claseador',
+    name: 'Claseadora',
     to: '/classifier',
     icon: <CIcon icon={cilCalculator} customClassName="nav-icon" />,
   },
@@ -39,6 +39,24 @@ const _nav = [
     to: '/production-control',
     icon: <CIcon icon={cilDrop} customClassName="nav-icon" />,
   },
+  {
+    component: CNavGroup,
+    name: 'Setting',
+    to: '/setting',
+    icon: <CIcon icon={cilPuzzle} customClassName="nav-icon" />,
+    items: [
+      {
+        component: CNavItem,
+        name: 'Employee',
+        to: '/employee',
+      },
+      {
+        component: CNavItem,
+        name: 'Production',
+        to: '/production',
+      }
+    ]
+  }
   // {
   //   component: CNavTitle,
   //   name: 'Theme',

@@ -173,12 +173,12 @@ const Classifier = () => {
   return (
     <CContainer>
       <CCard className="mb-4">
-        <CCardHeader><h3>Add Classifier</h3></CCardHeader>
+        <CCardHeader><h3>Claseadora</h3></CCardHeader>
         <CCardBody>
           <CForm onSubmit={handleSubmit}>
             <CRow>
               <CCol lg={3}>
-                <CFormSelect label="Employee" onChange={(e) => setEmployeeId(Number(e.target.value))}>
+                <CFormSelect label="Claseadora" onChange={(e) => setEmployeeId(Number(e.target.value))}>
                   {
                     employees.length > 0 && employees.map((employee) => (
                       <option key={employee.id} value={employee.id}>{employee.username}</option>
@@ -187,7 +187,7 @@ const Classifier = () => {
                 </CFormSelect>
               </CCol>
               <CCol lg={3}>
-                <CFormSelect label="Process" onChange={(e) => setProcessId(Number(e.target.value))}>
+                <CFormSelect label="Articulos Pulidos" onChange={(e) => setProcessId(Number(e.target.value))}>
                   {
                     claProcesses.length > 0 && claProcesses.map((claProcess) => (
                       <option key={claProcess.id} value={claProcess.id}>{claProcess.name}</option>
@@ -196,7 +196,7 @@ const Classifier = () => {
                 </CFormSelect>
               </CCol>
               <CCol lg={3}>
-                <CFormSelect label="Category" onChange={(e) => setCategoryId(Number(e.target.value))}>
+                <CFormSelect label="Cuantos Articulos" onChange={(e) => setCategoryId(Number(e.target.value))}>
                   {
                     filteredCategories.length > 0 && filteredCategories.map((category) => (
                       <option key={category.id} value={category.id}>{category.name}</option>
@@ -205,7 +205,7 @@ const Classifier = () => {
                 </CFormSelect>
               </CCol>
               <CCol lg={2}>
-                <CFormInput type="number" label="Quantity" min="0" onChange={(e) => setCount(Number(e.target.value))}/>
+                <CFormInput type="number" label="Cantidad" min="0" onChange={(e) => setCount(Number(e.target.value))}/>
               </CCol>
               <CCol lg={1}>
                 <CButton color="primary" className="mt-4" variant="outline" size="lg" type="submit">Add</CButton>

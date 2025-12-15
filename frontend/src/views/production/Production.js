@@ -4,11 +4,17 @@ import { CForm, CFormInput, CFormSelect, CButton } from '@coreui/react';
 import { useEmployeeStore } from '../../store/employeeStore';
 import { productAPI } from '../../api/product';
 import { useState, useEffect } from 'react';
+//import DatePicker from 'react-datepicker';
+//import 'react-datepicker/dist/react-datepicker.css';
+import DatePicker from '../../components/datepicker/DatePicker';
 import ProductTable from '../../components/table/ProductTable';
 
 const Production = () => {
     const employees = useEmployeeStore(state => state.employees);
     const [categories, setCategories] = useState([]);
+    // const [openDate, setOpenDate] = useState(new Date());
+    // const [closeDate, setCloseDate] = useState(new Date());
+    const [filterDate, setFilterDate] = useState(new Date());
 
     useEffect(() => {
         const fetchCategories = async () => {
@@ -26,7 +32,7 @@ const Production = () => {
     return (
         <CContainer>
             <CCard className="mb-4">
-                <CCardHeader><h3>Control de produccion de DOBLADORA</h3></CCardHeader>
+                <CCardHeader><h3>Control de produccion de Dobladora</h3></CCardHeader>
                 <CCardBody>
                     <CForm onSubmit={handleSubmit} className="row">
                         <CRow>
@@ -56,7 +62,7 @@ const Production = () => {
                             <CCol lg={6}>
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
-                                        <CFormSelect label="ARTICULOS">
+                                        <CFormSelect label="Articulos">
                                             {
                                                 categories.length > 0 && categories.map((category) => (
                                                     <option key={category.id} value={category.id}>{category.name}</option>
@@ -86,6 +92,24 @@ const Production = () => {
                     </CForm>
                 </CCardBody>
             </CCard>
+            <CRow>
+                <CCol lg={3} className="mb-4">
+                    {/* <DatePicker 
+                        selected = {filterDate}  
+                        onChange={(date) => setFilterDate(date)} 
+                        dateFormat="yyyy-MM-dd" 
+                        className="form-control"
+                    /> */}
+                    <DatePicker 
+                        value={filterDate}
+                        onChange={setFilterDate}
+                        label="Select Date"
+                        placeholder="Select Date"
+                        format="yyyy-MM-dd"
+                        clearable
+                    />
+                </CCol>
+            </CRow>
             <CRow>
                 <CCol lg={12}>
                     <ProductTable />
