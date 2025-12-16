@@ -5,8 +5,9 @@ import { useEmployeeStore } from 'src/store/employeeStore';
 import { CToast, CToaster, CToastHeader, CToastClose, CToastBody } from '@coreui/react';
 import { toast } from 'react-hot-toast';
 //import { CDatePicker } from '@coreui/react-pro'
-import DateRangePicker from 'src/components/datepicker/DateRangePicker'
+//import DateRangePicker from 'src/components/datepicker/DateRangePicker'
 //import PayrollTable from 'src/components/payroll/PayrollTable'
+import { DatePicker, Space } from 'antd';
 import ClassifierTable from 'src/components/table/ClassifierTable'
 import classifierAPI from 'src/api/classifier'
 
@@ -93,10 +94,15 @@ const Classifier = () => {
     try{
       //setLoading(true);
       let calculatedTotalPrice = 0;
+      // const date = {
+      //   startDate: startDate ? formatDate(startDate) : new Date().toISOString().split('T')[0],
+      //   endDate: endDate ? formatDate(endDate) : new Date().toISOString().split('T')[0]
+      // };
       const date = {
-        startDate: startDate ? formatDate(startDate) : new Date().toISOString().split('T')[0],
-        endDate: endDate ? formatDate(endDate) : new Date().toISOString().split('T')[0]
-      };
+        startDate: startDate,
+        endDate: endDate
+      }
+      console.log('date---------', date);
       const classifiers = await classifierAPI.getClassifiers(date);
       const newTableData = [];
       
@@ -169,7 +175,7 @@ const Classifier = () => {
       //addToast(ToastError());
     }
   }
-
+  
   return (
     <CContainer>
       <CCard className="mb-4">
@@ -208,15 +214,15 @@ const Classifier = () => {
                 <CFormInput type="number" label="Cantidad" min="0" onChange={(e) => setCount(Number(e.target.value))}/>
               </CCol>
               <CCol lg={1}>
-                <CButton color="primary" className="mt-4" variant="outline" size="lg" type="submit">Add</CButton>
+                <CButton color="primary" className="mt-4" variant="outline" size="md" type="submit">Add</CButton>
               </CCol>
             </CRow>
           </CForm>
         </CCardBody>
       </CCard>
       <CRow className="mb-4">
-        <CCol lg={6}>
-          <DateRangePicker
+        <CCol lg={3}>
+          {/* <DateRangePicker
             startDate={startDate}
             endDate={endDate}
             onStartDateChange={setStartDate}
@@ -224,12 +230,21 @@ const Classifier = () => {
             startLabel=""
             endLabel=""
             format="MM/DD/YYYY"
-          />
+          /> */}
+          <DatePicker picker="week" size="large" onChange={(date, dateString) => {
+            if (date) {
+              setStartDate(date.format('YYYY-MM-DD'));
+              setEndDate(date.add(5, 'day').format('YYYY-MM-DD'));
+            } else {
+              setStartDate(null);
+              setEndDate(null);
+            }
+          }} />
         </CCol>
         <CCol lg={3}>
-          <CButton color="primary" variant="outline" size="lg" onClick={loadTableData}>Search</CButton>
+          <CButton color="primary" variant="outline" size="md" onClick={loadTableData}>Search</CButton>
         </CCol>
-        <CCol lg={3} className="mt-2">
+        <CCol lg={6} className="text-center">
             <h3>PAGO Total: ${totalPrice.toFixed(2)}</h3>
         </CCol>
         {/* <CCol className="mb-3" sm={6} lg={4}>

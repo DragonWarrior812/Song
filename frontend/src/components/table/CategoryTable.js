@@ -1,5 +1,5 @@
 import React, {useState, useMemo} from 'react';
-import { CContainer, CTable, CTableHead, CTableBody, CTableHeaderCell, CTableRow, CTableDataCell } from '@coreui/react';
+import { CContainer, CTable, CTableHead, CTableBody, CTableHeaderCell, CTableRow, CTableDataCell, CButton } from '@coreui/react';
 
 const CategoryTable = ({categoryData}) => {
     return (
@@ -10,6 +10,7 @@ const CategoryTable = ({categoryData}) => {
                         <CTableHeaderCell> Ariticulos</CTableHeaderCell>
                         <CTableHeaderCell> Categoria </CTableHeaderCell>
                         <CTableHeaderCell> Precio </CTableHeaderCell>
+                        <CTableHeaderCell> Acciones </CTableHeaderCell>
                     </CTableRow>
                 </CTableHead>
                 <CTableBody>
