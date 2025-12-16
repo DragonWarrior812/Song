@@ -52,7 +52,8 @@ import avatar6 from 'src/assets/images/avatars/6.jpg'
 
 import WidgetsBrand from '../widgets/WidgetsBrand'
 import WidgetsDropdown from '../widgets/WidgetsDropdown'
-import MainChart from './MainChart'
+// import MainChart from './MainChart'
+import { ChartBarExample } from './ChartBar'
 
 const Dashboard = () => {
   const progressExample = [
@@ -183,10 +184,10 @@ const Dashboard = () => {
         <CCardBody>
           <CRow>
             <CCol sm={5}>
-              <h4 id="traffic" className="card-title mb-0">
+              {/* <h4 id="traffic" className="card-title mb-0">
                 Production
               </h4>
-              <div className="small text-body-secondary">January - July 2023</div>
+              <div className="small text-body-secondary">January - July 2023</div> */}
             </CCol>
             <CCol sm={7} className="d-none d-md-block">
               <CButton color="primary" className="float-end">
@@ -206,7 +207,7 @@ const Dashboard = () => {
               </CButtonGroup>
             </CCol>
           </CRow>
-          <MainChart />
+          <ChartBarExample />
         </CCardBody>
         {/* <CCardFooter>
           <CRow

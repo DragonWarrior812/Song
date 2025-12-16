@@ -34,9 +34,9 @@ const ClassifierTable = ({classifierData}) => {
                     <CTableHead>
                         <CTableRow>
                             <CTableHeaderCell> DIA      </CTableHeaderCell>
-                            <CTableHeaderCell> CLASEADORAS  </CTableHeaderCell>
-                            <CTableHeaderCell> ARTICULOS PULIDOS   </CTableHeaderCell>
-                            <CTableHeaderCell> CUANTOS ARTICULOS </CTableHeaderCell>
+                            <CTableHeaderCell> Pulidora  </CTableHeaderCell>
+                            <CTableHeaderCell> Claseadora   </CTableHeaderCell>
+                            <CTableHeaderCell> Articulos Pulidos </CTableHeaderCell>
                             <CTableHeaderCell> CANTIDAD  </CTableHeaderCell>
                             <CTableHeaderCell> PAGO POR PACA  </CTableHeaderCell>
                             <CTableHeaderCell> PAGO TOTAL DE PACAS  </CTableHeaderCell>
@@ -58,14 +58,14 @@ const ClassifierTable = ({classifierData}) => {
             <CTable>
                 <CTableHead>
                     <CTableRow>
-                        <CTableHeaderCell> DIA      </CTableHeaderCell>
-                        <CTableHeaderCell> CLASEADORAS  </CTableHeaderCell>
-                        <CTableHeaderCell> ARTICULOS PULIDOS </CTableHeaderCell>
-                        <CTableHeaderCell> CUANTOS ARTICULOS </CTableHeaderCell>
-                        <CTableHeaderCell> CANTIDAD  </CTableHeaderCell>
-                        <CTableHeaderCell> PAGO POR PACA  </CTableHeaderCell>
-                        <CTableHeaderCell> PAGO TOTAL DE PACAS  </CTableHeaderCell>
-                        <CTableHeaderCell> TOTAL </CTableHeaderCell>
+                    <CTableHeaderCell> DIA      </CTableHeaderCell>
+                            <CTableHeaderCell> Pulidora  </CTableHeaderCell>
+                            <CTableHeaderCell> Claseadora   </CTableHeaderCell>
+                            <CTableHeaderCell> Articulos Pulidos </CTableHeaderCell>
+                            <CTableHeaderCell> CANTIDAD  </CTableHeaderCell>
+                            <CTableHeaderCell> PAGO POR PACA  </CTableHeaderCell>
+                            <CTableHeaderCell> PAGO TOTAL DE PACAS  </CTableHeaderCell>
+                            <CTableHeaderCell> TOTAL </CTableHeaderCell>
                     </CTableRow>
                 </CTableHead>
                 <CTableBody>

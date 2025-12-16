@@ -34,7 +34,7 @@ const Classifier = () => {
     if (employees && employees.length > 0) {
       loadData();
     }
-    loadTableData();
+    loadTableData(formatDate(new Date()), formatDate(new Date()));
   }, [employees]);  // Re-run when employees changes
   
   // const ToastSuccess = () => {
@@ -80,7 +80,7 @@ const Classifier = () => {
   }
 
   const formatDate = (date) => {
-    const d = new Date(date);
+    const d = date || new Date(date);
     const formatted =
       d.getFullYear() +
       "-" +
@@ -90,7 +90,7 @@ const Classifier = () => {
     return formatted;
   }
 
-  const loadTableData = async () => {
+  const loadTableData = async (startDate, endDate) => {
     try{
       //setLoading(true);
       let calculatedTotalPrice = 0;
@@ -102,7 +102,7 @@ const Classifier = () => {
         startDate: startDate,
         endDate: endDate
       }
-      console.log('date---------', date);
+      //console.log('date---------', date);
       const classifiers = await classifierAPI.getClassifiers(date);
       const newTableData = [];
       
@@ -169,7 +169,7 @@ const Classifier = () => {
       toast.success('SUCCESS');
       //addToast(ToastSuccess());
       setCount(0);
-      loadTableData();
+      loadTableData(formatDate(new Date()), formatDate(new Date()));
     } else {
       toast.error('FAILED');
       //addToast(ToastError());
@@ -182,9 +182,9 @@ const Classifier = () => {
         <CCardHeader><h3>Claseadora</h3></CCardHeader>
         <CCardBody>
           <CForm onSubmit={handleSubmit}>
-            <CRow>
+            <CRow className="mb-4">
               <CCol lg={3}>
-                <CFormSelect label="Claseadora" onChange={(e) => setEmployeeId(Number(e.target.value))}>
+                <CFormSelect label="Pulidora" onChange={(e) => setEmployeeId(Number(e.target.value))}>
                   {
                     employees.length > 0 && employees.map((employee) => (
                       <option key={employee.id} value={employee.id}>{employee.username}</option>
@@ -193,7 +193,7 @@ const Classifier = () => {
                 </CFormSelect>
               </CCol>
               <CCol lg={3}>
-                <CFormSelect label="Articulos Pulidos" onChange={(e) => setProcessId(Number(e.target.value))}>
+                <CFormSelect label="Claseadora" onChange={(e) => setProcessId(Number(e.target.value))}>
                   {
                     claProcesses.length > 0 && claProcesses.map((claProcess) => (
                       <option key={claProcess.id} value={claProcess.id}>{claProcess.name}</option>
@@ -202,7 +202,7 @@ const Classifier = () => {
                 </CFormSelect>
               </CCol>
               <CCol lg={3}>
-                <CFormSelect label="Cuantos Articulos" onChange={(e) => setCategoryId(Number(e.target.value))}>
+                <CFormSelect label="Articulos Pulidos" onChange={(e) => setCategoryId(Number(e.target.value))}>
                   {
                     filteredCategories.length > 0 && filteredCategories.map((category) => (
                       <option key={category.id} value={category.id}>{category.name}</option>
@@ -210,11 +210,20 @@ const Classifier = () => {
                   }
                 </CFormSelect>
               </CCol>
-              <CCol lg={2}>
+              <CCol lg={3}>
+                {/* <CFormSelect label="Cuantos Articulos" onChange={(e) => setCategoryId(Number(e.target.value))}>
+                  {
+                    filteredCategories.length > 0 && filteredCategories.map((category) => (
+                      <option key={category.id} value={category.id}>{category.name}</option>
+                    ))
+                  }
+                </CFormSelect> */}
                 <CFormInput type="number" label="Cantidad" min="0" onChange={(e) => setCount(Number(e.target.value))}/>
               </CCol>
+            </CRow>
+            <CRow className="mb-4">
               <CCol lg={1}>
-                <CButton color="primary" className="mt-4" variant="outline" size="md" type="submit">Add</CButton>
+                <CButton color="primary" className="mt-4" variant="outline" size="lg" type="submit">Add</CButton>
               </CCol>
             </CRow>
           </CForm>
@@ -232,19 +241,25 @@ const Classifier = () => {
             format="MM/DD/YYYY"
           /> */}
           <DatePicker picker="week" size="large" onChange={(date, dateString) => {
+            let startDate = null;
+            let endDate = null;
+            
             if (date) {
-              setStartDate(date.format('YYYY-MM-DD'));
-              setEndDate(date.add(5, 'day').format('YYYY-MM-DD'));
+              startDate = date.format('YYYY-MM-DD');
+              endDate = date.add(5, 'day').format('YYYY-MM-DD');
+              // setStartDate(date.format('YYYY-MM-DD'));
+              // setEndDate(date.add(5, 'day').format('YYYY-MM-DD'));
             } else {
               setStartDate(null);
               setEndDate(null);
             }
+            loadTableData(startDate, endDate);
           }} />
         </CCol>
-        <CCol lg={3}>
+        {/* <CCol lg={3}>
           <CButton color="primary" variant="outline" size="md" onClick={loadTableData}>Search</CButton>
-        </CCol>
-        <CCol lg={6} className="text-center">
+        </CCol> */}
+        <CCol lg={9} style={{textAlign: 'right'}}>
             <h3>PAGO Total: ${totalPrice.toFixed(2)}</h3>
         </CCol>
         {/* <CCol className="mb-3" sm={6} lg={4}>

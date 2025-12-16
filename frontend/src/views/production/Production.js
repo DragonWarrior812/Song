@@ -111,9 +111,9 @@ const Production = () => {
                 </CCol>
             </CRow>
             <CRow>
-                <CCol lg={12}>
+                {/* <CCol lg={12}>
                     <ProductTable />
-                </CCol>
+                </CCol> */}
             </CRow>
         </CContainer>
     );
