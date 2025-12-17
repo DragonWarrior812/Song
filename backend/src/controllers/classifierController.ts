@@ -62,11 +62,16 @@ export const getClassifiers = async (req: AuthRequest, res: Response): Promise<v
   try {
     // Default to today's date if not provided
     const today = new Date().toISOString().split('T')[0];
-    const { startDate, endDate } = req.query;
+    const { startDate, endDate, employeeId } = req.query;
     const startParam = startDate ? startDate : today;
     const endParam = endDate ? endDate : today;
+    const employeeParam = employeeId ? Number(employeeId) : 0;
+    let query1 = '';
+    if (employeeParam > 0) {
+      query1 = `AND c.employeeId = ?`;
+    }
     const query = `
-      SELECT 
+      SELECT
         c.id,
         u.username,
         cp.name as process,
@@ -79,10 +84,16 @@ export const getClassifiers = async (req: AuthRequest, res: Response): Promise<v
       LEFT JOIN claProcess cp ON cp.id = c.processId
       LEFT JOIN claCategories cc ON cc.id = c.categoryId
       WHERE DATE(c.created_at) BETWEEN ? AND ?
-      ORDER BY c.created_at DESC
+      ${query1}
+      ORDER BY c.created_at DESC  
     `;
-
-    const [classifiers] = await pool.query<RowDataPacket[]>(query, [startParam, endParam]);
+    let classifiers = [];
+    if(employeeParam > 0) {
+      [classifiers] = await pool.query<RowDataPacket[]>(query, [startParam, endParam, employeeParam]);
+    } else {
+      [classifiers] = await pool.query<RowDataPacket[]>(query, [startParam, endParam]);
+    }
+    
     res.status(200).json(classifiers);
   } catch (error) {
     console.error('Get classifiers error:', error);

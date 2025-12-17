@@ -10,6 +10,20 @@ import { toast } from 'react-hot-toast';
 import { DatePicker, Space } from 'antd';
 import ClassifierTable from 'src/components/table/ClassifierTable'
 import classifierAPI from 'src/api/classifier'
+import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
+dayjs.extend(customParseFormat);
+
+const formatDate = (date) => {
+  const d = date || new Date(date);
+  const formatted =
+    d.getFullYear() +
+    "-" +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(d.getDate()).padStart(2, "0");
+  return formatted;
+}
 
 const Classifier = () => {
   const [loading, setLoading] = useState(false);
@@ -20,12 +34,14 @@ const Classifier = () => {
   const [filteredCategories, setFilteredCategories] = useState([]);
   const [categoryId, setCategoryId] = useState(null);
   const [count, setCount] = useState(0);
-  const [startDate, setStartDate] = useState(null);
-  const [endDate, setEndDate] = useState(null);
   const [tableData, setTableData] = useState([]);
   const [totalPrice, setTotalPrice] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
   //const [toast, addToast] = useState();
   //const toaster = useRef(null);
+  const [startDate, setStartDate] = useState(formatDate(new Date()));
+  const [endDate, setEndDate] = useState(formatDate(new Date()));
+  const [searchEmployeeId, setSearchEmployeeId] = useState(0);  
   
   const employees = useEmployeeStore(state => state.employees);
   
@@ -34,7 +50,7 @@ const Classifier = () => {
     if (employees && employees.length > 0) {
       loadData();
     }
-    loadTableData(formatDate(new Date()), formatDate(new Date()));
+    loadTableData(startDate, endDate, searchEmployeeId);
   }, [employees]);  // Re-run when employees changes
   
   // const ToastSuccess = () => {
@@ -79,36 +95,27 @@ const Classifier = () => {
     }
   }
 
-  const formatDate = (date) => {
-    const d = date || new Date(date);
-    const formatted =
-      d.getFullYear() +
-      "-" +
-      String(d.getMonth() + 1).padStart(2, "0") +
-      "-" +
-      String(d.getDate()).padStart(2, "0");
-    return formatted;
-  }
-
-  const loadTableData = async (startDate, endDate) => {
+  const loadTableData = async (startDate, endDate, employeeId) => {
     try{
       //setLoading(true);
       let calculatedTotalPrice = 0;
+      let calculatedTotalCount = 0;
       // const date = {
       //   startDate: startDate ? formatDate(startDate) : new Date().toISOString().split('T')[0],
       //   endDate: endDate ? formatDate(endDate) : new Date().toISOString().split('T')[0]
       // };
-      const date = {
+      const searchParams = {
         startDate: startDate,
-        endDate: endDate
+        endDate: endDate,
+        employeeId: employeeId
       }
-      //console.log('date---------', date);
-      const classifiers = await classifierAPI.getClassifiers(date);
+      const classifiers = await classifierAPI.getClassifiers(searchParams);
       const newTableData = [];
       
       classifiers.forEach(classifier => {
         const existingItem = newTableData.find(item => item.date === classifier.created_at);
         calculatedTotalPrice += (classifier.price * classifier.count);
+        calculatedTotalCount += classifier.count;
 
         if (existingItem) {
           existingItem.datas.push({
@@ -137,6 +144,7 @@ const Classifier = () => {
       setCount(0);
       setTableData(newTableData);
       setTotalPrice(calculatedTotalPrice);
+      setTotalCount(calculatedTotalCount);
     } catch (error) {
       console.error('Error loading table data:', error);
     }
@@ -169,7 +177,7 @@ const Classifier = () => {
       toast.success('SUCCESS');
       //addToast(ToastSuccess());
       setCount(0);
-      loadTableData(formatDate(new Date()), formatDate(new Date()));
+      loadTableData(startDate, endDate, searchEmployeeId);
     } else {
       toast.error('FAILED');
       //addToast(ToastError());
@@ -223,14 +231,14 @@ const Classifier = () => {
             </CRow>
             <CRow className="mb-4">
               <CCol lg={1}>
-                <CButton color="primary" className="mt-4" variant="outline" size="lg" type="submit">Add</CButton>
+                <CButton color="primary" className="mt-4" variant="outline" size="lg" type="submit">Save</CButton>
               </CCol>
             </CRow>
           </CForm>
         </CCardBody>
       </CCard>
       <CRow className="mb-4">
-        <CCol lg={3}>
+        <CCol lg={2}>
           {/* <DateRangePicker
             startDate={startDate}
             endDate={endDate}
@@ -240,26 +248,43 @@ const Classifier = () => {
             endLabel=""
             format="MM/DD/YYYY"
           /> */}
-          <DatePicker picker="week" size="large" onChange={(date, dateString) => {
-            let startDate = null;
-            let endDate = null;
-            
+          <DatePicker defaultValue={dayjs()} picker="week" size="large" onChange={(date, dateString) => {
             if (date) {
-              startDate = date.format('YYYY-MM-DD');
-              endDate = date.add(5, 'day').format('YYYY-MM-DD');
-              // setStartDate(date.format('YYYY-MM-DD'));
-              // setEndDate(date.add(5, 'day').format('YYYY-MM-DD'));
+              const newStartDate = date.format('YYYY-MM-DD');
+              const newEndDate = date.add(5, 'day').format('YYYY-MM-DD');
+              setStartDate(newStartDate);
+              setEndDate(newEndDate);
+              loadTableData(newStartDate, newEndDate, searchEmployeeId);
             } else {
               setStartDate(null);
               setEndDate(null);
+              loadTableData(null, null, searchEmployeeId);
             }
-            loadTableData(startDate, endDate);
           }} />
+        </CCol>
+        <CCol lg={3}>
+          <CFormSelect defaultValue={0} onChange={(e) => {
+            e.preventDefault();
+            const newSearchEmployeeId = Number(e.target.value);
+            setSearchEmployeeId(newSearchEmployeeId); 
+            loadTableData(startDate, endDate, newSearchEmployeeId);
+          }}>
+            <option key="0" value="0">All Employees</option>
+            {
+              employees.length > 0 && employees.map((employee) => (
+                <option key={employee.id} value={employee.id}>{employee.username}</option>
+              ))
+            }
+          </CFormSelect>
+        </CCol>
+        <CCol lg={1}></CCol>
+        <CCol lg={3} style={{textAlign: 'right'}}>
+            <h3>Total Cantidad: {totalCount}</h3>
         </CCol>
         {/* <CCol lg={3}>
           <CButton color="primary" variant="outline" size="md" onClick={loadTableData}>Search</CButton>
         </CCol> */}
-        <CCol lg={9} style={{textAlign: 'right'}}>
+        <CCol lg={3} style={{textAlign: 'right'}}>
             <h3>PAGO Total: ${totalPrice.toFixed(2)}</h3>
         </CCol>
         {/* <CCol className="mb-3" sm={6} lg={4}>

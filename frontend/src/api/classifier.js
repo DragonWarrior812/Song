@@ -17,11 +17,12 @@ export const classifierAPI = {
         const response = await api.get('/classifier/getClaCategories');
         return response.data;
     },
-    getClassifiers: async (date) => {
+    getClassifiers: async (params) => {
         const response = await api.get(`/classifier`, {
             params: {
-                startDate: date.startDate,
-                endDate: date.endDate
+                startDate: params.startDate,
+                endDate: params.endDate,
+                employeeId: params.employeeId
             }
         });
         return response.data;

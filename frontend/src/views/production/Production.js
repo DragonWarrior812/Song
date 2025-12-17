@@ -4,17 +4,20 @@ import { CForm, CFormInput, CFormSelect, CButton } from '@coreui/react';
 import { useEmployeeStore } from '../../store/employeeStore';
 import { productAPI } from '../../api/product';
 import { useState, useEffect } from 'react';
-//import DatePicker from 'react-datepicker';
-//import 'react-datepicker/dist/react-datepicker.css';
-import DatePicker from '../../components/datepicker/DatePicker';
+//import DatePicker from '../../components/datepicker/DatePicker';
 import ProductTable from '../../components/table/ProductTable';
+import { DatePicker, Space } from 'antd';
+import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
+dayjs.extend(customParseFormat);
 
 const Production = () => {
-    const employees = useEmployeeStore(state => state.employees);
     const [categories, setCategories] = useState([]);
-    // const [openDate, setOpenDate] = useState(new Date());
-    // const [closeDate, setCloseDate] = useState(new Date());
-    const [filterDate, setFilterDate] = useState(new Date());
+    const [startDate, setStartDate] = useState(null);
+    const [endDate, setEndDate] = useState(null);
+    const [searchEmployeeId, setSearchEmployeeId] = useState(0);
+
+    const employees = useEmployeeStore(state => state.employees);
 
     useEffect(() => {
         const fetchCategories = async () => {
@@ -39,11 +42,6 @@ const Production = () => {
                             <CCol lg={6}>
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
-                                        <CFormInput type="date" label="Fecha de Apertura" />
-                                    </CCol>
-                                </CRow>
-                                <CRow className="mb-4">
-                                    <CCol lg={12}>
                                         <CFormSelect type="text" label="Nombre de Pulidora" placeholder="Nombre de Pulidora">
                                             {
                                                 employees.length > 0 && employees.map((employee) => (
@@ -51,6 +49,11 @@ const Production = () => {
                                                 ))
                                             }
                                         </CFormSelect>
+                                    </CCol>
+                                </CRow>
+                                <CRow className="mb-4">
+                                    <CCol lg={12}>
+                                        <CFormInput type="text" label="Nombre de dobladora" />
                                     </CCol>
                                 </CRow>
                                 <CRow className="mb-4">
@@ -93,21 +96,35 @@ const Production = () => {
                 </CCardBody>
             </CCard>
             <CRow>
-                <CCol lg={3} className="mb-4">
-                    {/* <DatePicker 
-                        selected = {filterDate}  
-                        onChange={(date) => setFilterDate(date)} 
-                        dateFormat="yyyy-MM-dd" 
-                        className="form-control"
-                    /> */}
-                    <DatePicker 
-                        value={filterDate}
-                        onChange={setFilterDate}
-                        label="Select Date"
-                        placeholder="Select Date"
-                        format="yyyy-MM-dd"
-                        clearable
-                    />
+                <CCol lg={2} className="mb-4">
+                    <DatePicker defaultValue={dayjs()} picker="week" size="large" onChange={(date, dateString) => {
+                        if (date) {
+                            const newStartDate = date.format('YYYY-MM-DD');
+                            const newEndDate = date.add(5, 'day').format('YYYY-MM-DD');
+                            setStartDate(newStartDate);
+                            setEndDate(newEndDate);
+                            //loadTableData(newStartDate, newEndDate, searchEmployeeId);
+                          } else {
+                            setStartDate(null);
+                            setEndDate(null);
+                            //loadTableData(null, null, searchEmployeeId);
+                          }
+                    }} />
+                </CCol>
+                <CCol lg={2} className="mb-4">
+                    <CFormSelect defaultValue={0} onChange={(e) => {
+                        e.preventDefault();
+                        const newSearchEmployeeId = Number(e.target.value);
+                        setSearchEmployeeId(newSearchEmployeeId); 
+                        //loadTableData(startDate, endDate, newSearchEmployeeId);
+                    }}>
+                        <option key="0" value="0">All Employees</option>
+                        {
+                            employees.length > 0 && employees.map((employee) => (
+                                <option key={employee.id} value={employee.id}>{employee.username}</option>
+                            ))
+                        }
+                    </CFormSelect>
                 </CCol>
             </CRow>
             <CRow>
