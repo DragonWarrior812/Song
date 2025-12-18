@@ -45,6 +45,8 @@
     "echarts": "^5.6.0",
     "echarts-for-react": "^3.0.3",
     "i18next": "^24.2.3",
+    "jspdf": "^3.0.4",
+    "jspdf-autotable": "^5.0.2",
     "keepalive-for-react": "^4.0.2",
     "ky": "^1.7.5",
     "motion": "^12.5.0",

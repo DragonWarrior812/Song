@@ -4,12 +4,13 @@ import { CForm, CFormInput, CButton, CFormSelect, CCard, CCardBody, CCardHeader 
 import { useEmployeeStore } from 'src/store/employeeStore';
 import { CToast, CToaster, CToastHeader, CToastClose, CToastBody } from '@coreui/react';
 import { toast } from 'react-hot-toast';
-//import { CDatePicker } from '@coreui/react-pro'
 //import DateRangePicker from 'src/components/datepicker/DateRangePicker'
 //import PayrollTable from 'src/components/payroll/PayrollTable'
 import { DatePicker, Space } from 'antd';
 import ClassifierTable from 'src/components/table/ClassifierTable'
 import classifierAPI from 'src/api/classifier'
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 dayjs.extend(customParseFormat);
@@ -96,10 +97,11 @@ const Classifier = () => {
   }
 
   const loadTableData = async (startDate, endDate, employeeId) => {
+    let calculatedTotalPrice = 0;
+    let calculatedTotalCount = 0;
+    
     try{
       //setLoading(true);
-      let calculatedTotalPrice = 0;
-      let calculatedTotalCount = 0;
       // const date = {
       //   startDate: startDate ? formatDate(startDate) : new Date().toISOString().split('T')[0],
       //   endDate: endDate ? formatDate(endDate) : new Date().toISOString().split('T')[0]
@@ -184,6 +186,102 @@ const Classifier = () => {
     }
   }
   
+  const generatePDF = (tableData) => {
+    if (!tableData || tableData.length === 0) {
+      toast.error('No data available to export');
+      return;
+    }
+  
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4'
+    });
+  
+    // Add title
+    doc.setFontSize(18);
+    doc.setFont(undefined, 'bold');
+    doc.text('Claseadora Report', 14, 15);
+    
+    // Add date range
+    doc.setFontSize(12);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Period: ${startDate} to ${endDate}`, 14, 22);
+  
+    // Prepare table data
+    const tableRows = [];
+  
+    tableData.forEach((item) => {
+      const dateTotal = item.datas.reduce((sum, row) => sum + (row.price * row.count), 0);
+  
+      item.datas.forEach((row, rowIndex) => {
+        const rowData = [
+          rowIndex === 0 ? item.date : '',
+          row.employee,
+          row.process,
+          row.category,
+          row.count,
+          `$${row.price.toFixed(2)}`,
+          `$${(row.price * row.count).toFixed(2)}`,
+          rowIndex === 0 ? `$${dateTotal.toFixed(2)}` : ''
+        ];
+        tableRows.push(rowData);
+      });
+    });
+  
+    // Add table using autoTable function
+    autoTable(doc, {
+      startY: 28,
+      head: [[
+        'DIA',
+        'Pulidora',
+        'Claseadora',
+        'Articulos Pulidos',
+        'CANTIDAD',
+        'PAGO POR PACA',
+        'PAGO TOTAL DE PACAS',
+        'TOTAL'
+      ]],
+      body: tableRows,
+      theme: 'grid',
+      styles: {
+        fontSize: 9,
+        cellPadding: 3,
+        overflow: 'linebreak',
+      },
+      headStyles: {
+        fillColor: [47, 117, 181],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+        halign: 'center',
+      },
+      columnStyles: {
+        0: { halign: 'center', cellWidth: 25 },
+        1: { halign: 'left', cellWidth: 30 },
+        2: { halign: 'left', cellWidth: 30 },
+        3: { halign: 'left', cellWidth: 40 },
+        4: { halign: 'center', cellWidth: 25 },
+        5: { halign: 'right', cellWidth: 30 },
+        6: { halign: 'right', cellWidth: 35 },
+        7: { halign: 'right', cellWidth: 30 },
+      },
+    });
+  
+    // Add summary at the bottom
+    const finalY = (doc.lastAutoTable?.finalY || 150) + 10;
+    doc.setFontSize(12);
+    doc.setFont(undefined, 'bold');
+    doc.setTextColor(0, 0, 0);
+    doc.text(`Total Cantidad: ${totalCount}`, 14, finalY);
+    doc.text(`PAGO Total: $${totalPrice.toFixed(2)}`, 150, finalY);
+  
+    // Save the PDF
+    const fileName = `Claseadora_Report_${startDate}_to_${endDate}.pdf`;
+    doc.save(fileName);
+    
+    toast.success('PDF exported successfully!');
+  };
+
   return (
     <CContainer>
       <CCard className="mb-4">
@@ -262,7 +360,7 @@ const Classifier = () => {
             }
           }} />
         </CCol>
-        <CCol lg={3}>
+        <CCol lg={2}>
           <CFormSelect defaultValue={0} onChange={(e) => {
             e.preventDefault();
             const newSearchEmployeeId = Number(e.target.value);
@@ -277,7 +375,9 @@ const Classifier = () => {
             }
           </CFormSelect>
         </CCol>
-        <CCol lg={1}></CCol>
+        <CCol lg={2}>
+          <CButton color="success" variant="outline" size="md" onClick={() => generatePDF(tableData)}> Export to PDF</CButton>
+        </CCol>
         <CCol lg={3} style={{textAlign: 'right'}}>
             <h3>Total Cantidad: {totalCount}</h3>
         </CCol>
@@ -287,13 +387,6 @@ const Classifier = () => {
         <CCol lg={3} style={{textAlign: 'right'}}>
             <h3>PAGO Total: ${totalPrice.toFixed(2)}</h3>
         </CCol>
-        {/* <CCol className="mb-3" sm={6} lg={4}>
-          <CDatePicker onChange={(e) => setStartDate(e.target.value)}/>
-        </CCol>
-        <CCol sm={6} lg={4}>
-          <CDatePicker onChange={(e) => setEndDate(e.target.value)}/>
-        </CCol> */}
-        {/* <PayrollTable /> */}
       </CRow>
       <CRow className="mb-4">
         <ClassifierTable classifierData={tableData} />

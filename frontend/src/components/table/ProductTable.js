@@ -1,57 +1,70 @@
 import React, {useState, useMemo, useEffect} from 'react';
 import { CContainer, CTable, CTableHead, CTableBody, CTableHeaderCell, CTableRow, CTableDataCell } from '@coreui/react';
 
-const ProductTable = () => {
-    const tableData = [
-        {
-          date: '2025-08-21',
-          datas: [
-            { employee: 'Angie', productId: 'MIXTA 1', quantity: 4 },
-            { employee: 'Belen', productId: 'MIXTA 2', quantity: 3 },
-            { employee: 'Maria', productId: 'MIXTA 3', quantity: 3 },
-            { employee: 'Coco', productId: 'MIXTA 4', quantity: 5 },
-            { employee: 'Maria', productId: 'MARCA', quantity: 1 },
-          ]
-        }
-      ];
-    const [sampleData, setSampleData] = useState(tableData);
+const ProductTable = ({products, categories}) => {
+    const totalMap = products.reduce((acc, dateGroup) => {
+        dateGroup.datas.forEach((data) => {
+            acc[data.categoryId] = (acc[data.categoryId] || 0) + (data.quantity || 0);
+        });
+        return acc;
+    }, {});
     
+    const grandTotal = Object.values(totalMap).reduce((sum, val) => sum + val, 0);
+
     return (
         <CContainer>
             <CTable>
                 <CTableHead>
                     <CTableRow>
-                        <CTableHeaderCell> Date    </CTableHeaderCell>
-                        <CTableHeaderCell> Product </CTableHeaderCell>
+                        <CTableHeaderCell style={{backgroundColor: '#2F75B5', color: 'white', textAlign: 'center'}}>Date</CTableHeaderCell>
                         {
-                            Array.from({length: 6}).map((_, index) => (
-                                <CTableHeaderCell key={index}> DOBLADORA </CTableHeaderCell>
+                            categories.map((category) => (
+                                <CTableHeaderCell key={category.id}>{category.name}</CTableHeaderCell>
                             ))
                         }
+                        <CTableHeaderCell style={{backgroundColor: '#2F75B5', color: 'white'}}>Total</CTableHeaderCell>
                     </CTableRow>
                 </CTableHead>
                 <CTableBody>
-                    {sampleData.map((dateGroup, groupIndex) => 
-                        dateGroup.datas.map((data, dataIndex) => (
-                            <CTableRow key={`${groupIndex}-${dataIndex}`}>
-                                {dataIndex === 0 && (
-                                    <CTableDataCell rowSpan={dateGroup.datas.length} className="text-center" style={{backgroundColor: '#2F75B5', color: 'white', verticalAlign: 'middle'}}>
-                                        {dateGroup.date}
-                                    </CTableDataCell>
-                                )}
-                                <CTableDataCell>{data.productId}</CTableDataCell>
-                                {Array.from({length: 6}).map((_, index) => (
-                                    <CTableDataCell key={index}>
-                                        {index < data.quantity ? data.employee : ''}
-                                    </CTableDataCell>
-                                ))}
+                    {products.map((dateGroup, groupIndex) => {
+                        // Create a map for quick lookup of quantities by categoryId
+                        const dataMap = dateGroup.datas.reduce((acc, data) => {
+                            acc[data.categoryId] = data.quantity;
+                            return acc;
+                        }, {});
+                        // Calculate total
+                        const total = dateGroup.datas.reduce((sum, data) => sum + data.quantity, 0);
+                        
+                        return (
+                            <CTableRow key={groupIndex}>
+                                <CTableDataCell>{dateGroup.date}</CTableDataCell>
+                                {categories.map((category) => {
+                                    const quantity = dataMap[category.id] || 0;
+                                    return (
+                                        <CTableDataCell key={category.id} style={{textAlign: 'center'}}>
+                                            {quantity}
+                                        </CTableDataCell>
+                                    );
+                                })}
+                                <CTableDataCell>{total}</CTableDataCell>
                             </CTableRow>
-                        ))
-                    )}
+                        );
+                    })}
+                    <CTableRow>
+                        <CTableDataCell style={{fontWeight: 'bold'}}></CTableDataCell>
+                        {categories.map((category) => {
+                            const categoryTotal = totalMap[category.id] || 0;
+                            return (
+                                <CTableDataCell key={category.id} style={{textAlign: 'center', fontWeight: 'bold'}}>
+                                    {categoryTotal}
+                                </CTableDataCell>
+                            );
+                        })}
+                        <CTableDataCell style={{fontWeight: 'bold'}}>{grandTotal}</CTableDataCell>
+                    </CTableRow>
                 </CTableBody>
             </CTable>
         </CContainer>
     )
 }
-
 export default ProductTable;
