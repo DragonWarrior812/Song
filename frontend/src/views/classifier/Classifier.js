@@ -2,7 +2,8 @@ import React, {useState, useEffect, useRef} from 'react'
 import { CContainer, CRow, CCol } from '@coreui/react'
 import { CForm, CFormInput, CButton, CFormSelect, CCard, CCardBody, CCardHeader } from '@coreui/react'
 import { useEmployeeStore } from 'src/store/employeeStore';
-import { CToast, CToaster, CToastHeader, CToastClose, CToastBody } from '@coreui/react';
+import { CIcon } from '@coreui/icons-react';
+import { cilSave, cilX, cilFile } from '@coreui/icons';
 import { toast } from 'react-hot-toast';
 //import DateRangePicker from 'src/components/datepicker/DateRangePicker'
 //import PayrollTable from 'src/components/payroll/PayrollTable'
@@ -328,8 +329,8 @@ const Classifier = () => {
               </CCol>
             </CRow>
             <CRow className="mb-4">
-              <CCol lg={1}>
-                <CButton color="primary" className="mt-4" variant="outline" size="lg" type="submit">Save</CButton>
+              <CCol lg={2}>
+                <CButton color="primary" className="mt-4" variant="outline" size="lg" type="submit"><CIcon icon={cilSave} />&nbsp;Save</CButton>
               </CCol>
             </CRow>
           </CForm>
@@ -376,7 +377,7 @@ const Classifier = () => {
           </CFormSelect>
         </CCol>
         <CCol lg={2}>
-          <CButton color="success" variant="outline" size="md" onClick={() => generatePDF(tableData)}> Export to PDF</CButton>
+          <CButton color="success" variant="outline" size="md" onClick={() => generatePDF(tableData)}><CIcon icon={cilFile} />&nbsp;Export to PDF</CButton>
         </CCol>
         <CCol lg={3} style={{textAlign: 'right'}}>
             <h3>Total Cantidad: {totalCount}</h3>

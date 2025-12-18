@@ -13,6 +13,9 @@ import {
   cilPuzzle,
   cilSpeedometer,
   cilStar,
+  cilSettings,
+  cilUser,
+  cilList,
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react'
 
@@ -40,20 +43,34 @@ const _nav = [
     icon: <CIcon icon={cilDrop} customClassName="nav-icon" />,
   },
   {
+    component: CNavItem,
+    name: 'Piso',
+    to: '/piso',
+    icon: <CIcon icon={cilChartPie} customClassName="nav-icon" />,
+  },
+  {
+    component: CNavItem,
+    name: 'Prensa',
+    to: '/prensa',
+    icon: <CIcon icon={cilNotes} customClassName="nav-icon" />,
+  },
+  {
     component: CNavGroup,
     name: 'Setting',
     to: '/setting',
-    icon: <CIcon icon={cilPuzzle} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilSettings} customClassName="nav-icon" />,
     items: [
       {
         component: CNavItem,
         name: 'Employee',
         to: '/employee',
+        icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
       },
       {
         component: CNavItem,
         name: 'Category',
         to: '/category',
+        icon: <CIcon icon={cilList} customClassName="nav-icon" />,
       }
     ]
   }

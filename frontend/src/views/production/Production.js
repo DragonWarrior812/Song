@@ -1,15 +1,19 @@
 import React from 'react';
 import { CContainer, CRow, CCol, CCard, CCardBody, CCardHeader} from '@coreui/react';
 import { CForm, CFormInput, CFormSelect, CButton } from '@coreui/react';
+import { CIcon } from '@coreui/icons-react';
+import { cilSave, cilX, cilFile } from '@coreui/icons';
 import { useEmployeeStore } from '../../store/employeeStore';
 import { productAPI } from '../../api/product';
 import { useState, useEffect } from 'react';
 //import DatePicker from '../../components/datepicker/DatePicker';
 import ProductTable from '../../components/table/ProductTable';
-import { DatePicker, Space } from 'antd';
+import { DatePicker } from 'antd';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
-import { toast } from 'react-toastify';
+import { toast } from 'react-hot-toast';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 dayjs.extend(customParseFormat);
 
 const Production = () => {
@@ -67,11 +71,27 @@ const Production = () => {
         } catch(error) {
             console.log(error);
         }
-        
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if(dobladora === '') {
+            toast.error('Dobladora is required');
+            return;
+        }
+        alert('productDate---------------', productDate);
+        if(productDate === '') {
+            toast.error('Product date is required');
+            return;
+        }
+        if(quantity === 0) {
+            toast.error('Cantidad is required');
+            return;
+        }
+        if(position === '') {
+            toast.error('Lugar de la Carga is required');
+            return;
+        }
         const data = {
             employeeId: searchEmployeeId,
             dobladora: dobladora,
@@ -90,6 +110,110 @@ const Production = () => {
         }
     }
 
+    const clearForm = () => {
+        setDobladora('');
+        setCategoryId(0);
+        setQuantity(0);
+        setPosition('');
+        setSearchEmployeeId(0);
+    }
+
+    const generatePDF = (products, categories) => {
+        if (!products || products.length === 0) {
+            toast.error('No data available to export');
+            return;
+        }
+        
+        const doc = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: 'a4'
+        });
+        
+        // Header
+        doc.setFontSize(16);
+        doc.text('Control de produccion de Dobladora', 14, 15);
+        doc.setFontSize(10);
+        doc.text('Fecha: ' + new Date().toLocaleDateString(), 14, 22);
+        
+        // Calculate totals
+        const totalMap = products.reduce((acc, dateGroup) => {
+            dateGroup.datas.forEach((data) => {
+                acc[data.categoryId] = (acc[data.categoryId] || 0) + (data.quantity || 0);
+            });
+            return acc;
+        }, {});
+        
+        const grandTotal = Object.values(totalMap).reduce((sum, val) => sum + val, 0);
+        
+        // Prepare table data
+        const tableData = products.map((dateGroup) => {
+            const dataMap = dateGroup.datas.reduce((acc, data) => {
+                acc[data.categoryId] = data.quantity;
+                return acc;
+            }, {});
+            
+            const total = dateGroup.datas.reduce((sum, data) => sum + data.quantity, 0);
+            
+            const row = [dateGroup.date];
+            categories.forEach((category) => {
+                row.push(dataMap[category.id] || 0);
+            });
+            row.push(total);
+            
+            return row;
+        });
+        
+        // Add totals row
+        const totalsRow = [''];
+        categories.forEach((category) => {
+            totalsRow.push(totalMap[category.id] || 0);
+        });
+        totalsRow.push(grandTotal);
+        tableData.push(totalsRow);
+        
+        // Prepare column headers
+        const headers = ['Date'];
+        categories.forEach((category) => {
+            headers.push(category.name);
+        });
+        headers.push('Total');
+        
+        // Generate table
+        autoTable(doc, {
+            startY: 28,
+            head: [headers],
+            body: tableData,
+            theme: 'grid',
+            headStyles: {
+                fillColor: [47, 117, 181], // #2F75B5
+                textColor: 255,
+                fontStyle: 'bold',
+                halign: 'center'
+            },
+            bodyStyles: {
+                halign: 'center'
+            },
+            columnStyles: {
+                0: { halign: 'left' }, // Date column left aligned
+                [headers.length - 1]: { fontStyle: 'bold' } // Total column bold
+            },
+            styles: {
+                fontSize: 9,
+                cellPadding: 3
+            },
+            didParseCell: function (data) {
+                // Make totals row bold
+                if (data.row.index === tableData.length - 1) {
+                    data.cell.styles.fontStyle = 'bold';
+                }
+            }
+        })
+        
+        // Save PDF
+        doc.save('Control_de_produccion_Dobladora_' + new Date().toISOString().split('T')[0] + '.pdf');
+        toast.success('PDF exported successfully');
+    }
     // const formatDate = (date) => {
     //     const [year, month, day] = date.split('-');
     //     return `${month}-${day}`;
@@ -105,7 +229,7 @@ const Production = () => {
                             <CCol lg={6}>
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
-                                        <CFormSelect type="text" label="Nombre de Pulidora" onChange={(e) => {
+                                        <CFormSelect type="text" label="Nombre de Pulidora" value={searchEmployeeId} onChange={(e) => {
                                             e.preventDefault();
                                             const newSearchEmployeeId = Number(e.target.value);
                                             setSearchEmployeeId(newSearchEmployeeId); 
@@ -120,7 +244,7 @@ const Production = () => {
                                 </CRow>
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
-                                        <CFormInput type="text" label="Nombre de dobladora" onChange={(e) => {
+                                        <CFormInput type="text" label="Nombre de dobladora" value={dobladora} onChange={(e) => {
                                             e.preventDefault();
                                             const newDobladora = e.target.value;
                                             setDobladora(newDobladora);
@@ -129,10 +253,10 @@ const Production = () => {
                                 </CRow>
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
-                                        <CFormInput type="date" label="Fecha de Cierre" onChange={(e) => {
+                                        <CFormInput type="date" label="Fecha de Cierre" defaultValue={dayjs().format('YYYY-MM-DD')} onChange={(e) => {
                                             e.preventDefault();
                                             const newDate = e.target.value;
-                                            setProductDate(newDate);
+                                            setProductDate(dayjs(newDate).format('YYYY-MM-DD'));
                                         }}/>
                                     </CCol>
                                 </CRow>
@@ -140,7 +264,7 @@ const Production = () => {
                             <CCol lg={6}>
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
-                                        <CFormSelect label="Articulos" onChange={(e) => {
+                                        <CFormSelect label="Articulos" value={categoryId} onChange={(e) => {
                                             e.preventDefault();
                                             const newCategoryId = Number(e.target.value);
                                             setCategoryId(newCategoryId);
@@ -155,7 +279,7 @@ const Production = () => {
                                 </CRow>
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
-                                        <CFormInput type="number" label="Cantidad" min="0" onChange = {(e) => {
+                                        <CFormInput type="number" label="Cantidad" min="0" value={quantity} onChange = {(e) => {
                                             e.preventDefault();
                                             const newQuantity = Number(e.target.value);
                                             setQuantity(newQuantity);
@@ -164,7 +288,7 @@ const Production = () => {
                                 </CRow>
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
-                                        <CFormInput type="text" label="Lugar de la Carga" onChange = {(e) => {
+                                        <CFormInput type="text" label="Lugar de la Carga" value={position} onChange = {(e) => {
                                             e.preventDefault();
                                             const newPosition = e.target.value;
                                             setPosition(newPosition);
@@ -175,8 +299,8 @@ const Production = () => {
                         </CRow>
                         <CRow>
                             <CCol lg={12}>
-                                <CButton color="primary" variant="outline" type="submit" size="lg">Save</CButton>
-                                <CButton style={{ marginLeft: '20px' }} color="danger" variant="outline" type="button" onClick={() => {}} size="lg">Cancel</CButton>
+                                <CButton color="primary" variant="outline" type="submit" size="lg"><CIcon icon={cilSave} />&nbsp;Save</CButton>
+                                <CButton style={{ marginLeft: '20px' }} color="danger" variant="outline" type="button" onClick={() => clearForm()} size="lg"><CIcon icon={cilX} />&nbsp;Cancel</CButton>
                             </CCol>
                         </CRow>
                     </CForm>
@@ -213,8 +337,8 @@ const Production = () => {
                         }
                     </CFormSelect>
                 </CCol>
-                <CCol lg={8} style={{textAlign: 'right'}}>
-                    <CButton color="success" variant="outline" type="button" onClick={() => {}} size="md">Export to PDF</CButton>
+                <CCol lg={8} style={{textAlign: 'right'}} className="mb-4">
+                    <CButton color="success" variant="outline" type="button" onClick={() => generatePDF(products, categories)} size="md"><CIcon icon={cilFile} />&nbsp;Export to PDF</CButton>
                 </CCol>
             </CRow>
             <CRow>
