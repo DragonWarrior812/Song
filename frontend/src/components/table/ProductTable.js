@@ -29,7 +29,11 @@ const ProductTable = ({products, categories}) => {
                     {products.map((dateGroup, groupIndex) => {
                         // Create a map for quick lookup of quantities by categoryId
                         const dataMap = dateGroup.datas.reduce((acc, data) => {
-                            acc[data.categoryId] = data.quantity;
+                            if(acc[data.categoryId]) {
+                                acc[data.categoryId] += data.quantity;
+                            } else {
+                                acc[data.categoryId] = data.quantity;
+                            }
                             return acc;
                         }, {});
                         // Calculate total
@@ -40,11 +44,15 @@ const ProductTable = ({products, categories}) => {
                                 <CTableDataCell>{dateGroup.date}</CTableDataCell>
                                 {categories.map((category) => {
                                     const quantity = dataMap[category.id] || 0;
-                                    return (
-                                        <CTableDataCell key={category.id} style={{textAlign: 'center'}}>
-                                            {quantity}
-                                        </CTableDataCell>
-                                    );
+                                    if(quantity > 0) {
+                                        return (
+                                            <CTableDataCell key={category.id} style={{textAlign: 'center'}}>
+                                                {quantity}
+                                            </CTableDataCell>
+                                        );
+                                    } else {
+                                        return <CTableDataCell key={category.id} style={{textAlign: 'center'}}></CTableDataCell>;
+                                    }
                                 })}
                                 <CTableDataCell>{total}</CTableDataCell>
                             </CTableRow>

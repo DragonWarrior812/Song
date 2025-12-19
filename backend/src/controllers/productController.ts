@@ -15,12 +15,12 @@ import { RowDataPacket, ResultSetHeader } from 'mysql2';
 
   export const createProduct = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-      const { employeeId, dobladora, productDate, categoryId, quantity, position } = req.body;
+      const { employeeId, dobladora, created_at, categoryId, quantity, position } = req.body;
       const [result] = await pool.query<ResultSetHeader>(
-        'INSERT INTO products (employeeId, dobladora, productDate, categoryId, quantity, position) VALUES (?, ?, ?, ?, ?, ?)',
-        [employeeId, dobladora, productDate, categoryId, quantity, position]
+        'INSERT INTO products (employeeId, dobladora, created_at, categoryId, quantity, position) VALUES (?, ?, ?, ?, ?, ?)',
+        [employeeId, dobladora, created_at, categoryId, quantity, position]
       );
-      res.status(200).json({ message: 'Product created successfully', id: result.insertId });
+      res.status(200).json({ status: 200, message: 'success', id: result.insertId });
     } catch (error) {
       console.error('Create product error:', error);
       res.status(500).json({ status: 500, message: 'Server error' });

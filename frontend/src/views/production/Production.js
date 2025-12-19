@@ -20,20 +20,32 @@ const Production = () => {
     const [categories, setCategories] = useState([]);
     const [startDate, setStartDate] = useState(null);
     const [endDate, setEndDate] = useState(null);
-    const [searchEmployeeId, setSearchEmployeeId] = useState(0);
     const [products, setProducts] = useState([]);
     const [dobladora, setDobladora] = useState('');
     const [productDate, setProductDate] = useState(new Date().toISOString().split('T')[0]);
     const [categoryId, setCategoryId] = useState(0);
     const [quantity, setQuantity] = useState(0);
     const [position, setPosition] = useState('');
-
+    
     const employees = useEmployeeStore(state => state.employees);
+    const [employeeId, setEmployeeId] = useState(employees[0].id);
+    const [searchEmployeeId, setSearchEmployeeId] = useState(0);
     
     useEffect(() => {
+        // if(employees && employees.length > 0) {
+        //     setEmployeeId(employees[0].id);
+        // }
         fetchProducts();
-        loadTableData();
+        loadTableData(startDate, endDate, searchEmployeeId);
     }, []);
+
+    const getEmployeeName = (searchEmployeeId) => {
+        if (!searchEmployeeId || !employees || employees.length === 0) {
+            return '';
+        }
+        const employee = employees.find(emp => Number(emp.id) === Number(searchEmployeeId));
+        return employee ? employee.username : '';
+    }
 
     const fetchProducts = async () => {
         const newCategories = await productAPI.getCategories();
@@ -46,6 +58,7 @@ const Production = () => {
             endDate: endDate,
             employeeId: employeeId
         }
+        console.log('searchParams---------------', searchParams);
         try{
             const results = await productAPI.getProducts(searchParams);
             const newTableData = [];
@@ -67,6 +80,7 @@ const Production = () => {
                     });
                 }
             });
+            console.log('newTableData---------------', newTableData);
             setProducts(newTableData || []);
         } catch(error) {
             console.log(error);
@@ -79,7 +93,7 @@ const Production = () => {
             toast.error('Dobladora is required');
             return;
         }
-        alert('productDate---------------', productDate);
+        
         if(productDate === '') {
             toast.error('Product date is required');
             return;
@@ -93,9 +107,9 @@ const Production = () => {
             return;
         }
         const data = {
-            employeeId: searchEmployeeId,
+            employeeId: employeeId,
             dobladora: dobladora,
-            productDate: productDate,
+            created_at: productDate,
             categoryId: categoryId,
             quantity: quantity,
             position: position
@@ -104,7 +118,8 @@ const Production = () => {
         console.log('response---------------', response.status);
         if(response.status === 200 && response.message === 'success') {
             toast.success('SUCCESS');
-            loadTableData(startDate, endDate, searchEmployeeId);
+            setSearchEmployeeId(employeeId);
+            loadTableData(startDate, endDate, employeeId);
         } else {
             toast.error('FAILED');
         }
@@ -115,7 +130,7 @@ const Production = () => {
         setCategoryId(0);
         setQuantity(0);
         setPosition('');
-        setSearchEmployeeId(0);
+        setEmployeeId(employees[0].id);
     }
 
     const generatePDF = (products, categories) => {
@@ -135,7 +150,7 @@ const Production = () => {
         doc.text('Control de produccion de Dobladora', 14, 15);
         doc.setFontSize(10);
         doc.text('Fecha: ' + new Date().toLocaleDateString(), 14, 22);
-        
+        doc.text('Pulidora: ' + getEmployeeName(searchEmployeeId), 14, 28);
         // Calculate totals
         const totalMap = products.reduce((acc, dateGroup) => {
             dateGroup.datas.forEach((data) => {
@@ -181,7 +196,7 @@ const Production = () => {
         
         // Generate table
         autoTable(doc, {
-            startY: 28,
+            startY: 32,
             head: [headers],
             body: tableData,
             theme: 'grid',
@@ -229,10 +244,10 @@ const Production = () => {
                             <CCol lg={6}>
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
-                                        <CFormSelect type="text" label="Nombre de Pulidora" value={searchEmployeeId} onChange={(e) => {
+                                        <CFormSelect type="text" label="Nombre de Pulidora" value={employeeId} onChange={(e) => {
                                             e.preventDefault();
-                                            const newSearchEmployeeId = Number(e.target.value);
-                                            setSearchEmployeeId(newSearchEmployeeId); 
+                                            const newEmployeeId = Number(e.target.value);
+                                            setEmployeeId(newEmployeeId); 
                                         }}>
                                             {
                                                 employees.length > 0 && employees.map((employee) => (
@@ -280,7 +295,7 @@ const Production = () => {
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
                                         <CFormInput type="number" label="Cantidad" min="0" value={quantity} onChange = {(e) => {
-                                            e.preventDefault();
+                                            //e.preventDefault();
                                             const newQuantity = Number(e.target.value);
                                             setQuantity(newQuantity);
                                         }}/>

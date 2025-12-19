@@ -97,14 +97,14 @@ const ClassifierTable = ({classifierData}) => {
                     })}
                 </CTableBody>
             </CTable>
-            <Pagination
+            {/* <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
                 totalItems={classifierData.length}
                 itemsPerPage={itemsPerPage}
                 onPageChange={handlePageChange}
                 onItemsPerPageChange={handleItemsPerPageChange}
-            />
+            /> */}
         </CContainer>
     )
 }
