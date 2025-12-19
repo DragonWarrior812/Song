@@ -7,7 +7,7 @@ import { cilSave, cilX, cilFile } from '@coreui/icons';
 import { toast } from 'react-hot-toast';
 //import DateRangePicker from 'src/components/datepicker/DateRangePicker'
 //import PayrollTable from 'src/components/payroll/PayrollTable'
-import { DatePicker, Space } from 'antd';
+import { DatePicker } from 'antd';
 import ClassifierTable from 'src/components/table/ClassifierTable'
 import classifierAPI from 'src/api/classifier'
 import { jsPDF } from 'jspdf';
