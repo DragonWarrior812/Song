@@ -33,7 +33,7 @@ const Login = () => {
   };
   const navigate = useNavigate();
   const setAuth = useAuthStore(state => state.setAuth);
-  const setEmployees = useEmployeeStore(state => state.setEmployees);
+  const setEmployeesStore = useEmployeeStore(state => state.setEmployeesStore);
 
   const handleLogin = async () => {
     
@@ -50,7 +50,7 @@ const Login = () => {
       } else if (auth.status === 200) {
         setAuth(auth.token, auth.user);
         const users = await employeeAPI.getEmployees();
-        setEmployees(users);
+        setEmployeesStore(users);
         toast.success("Login successful");
         navigate('/');
       }

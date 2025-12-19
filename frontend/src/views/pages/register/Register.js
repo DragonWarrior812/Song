@@ -27,7 +27,7 @@ const Register = () => {
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
   const setAuth = useAuthStore(state => state.setAuth);
-  const setEmployees = useEmployeeStore(state => state.setEmployees);
+  const setEmployeesStore = useEmployeeStore(state => state.setEmployeesStore);
   const navigate = useNavigate();
   const credentials = {
     username,

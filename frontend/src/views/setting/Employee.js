@@ -6,6 +6,7 @@ import { employeeAPI } from '../../api/employee';
 import { toast } from 'react-hot-toast';
 import { CIcon } from '@coreui/icons-react';
 import { cilTrash, cilSave, cilX, cilFile } from '@coreui/icons';
+import { useEmployeeStore } from '../../store/employeeStore';
 
 const Employee = () => {
     const [role, setRole] = useState('user');
@@ -16,7 +17,8 @@ const Employee = () => {
     const [password, setPassword] = useState('');
     const [employees, setEmployees] = useState([]);
     const [items, setItems] = useState([]);
-
+    
+    const setEmployeesStore = useEmployeeStore(state => state.setEmployeesStore);
     // Ensure fields are empty on component mount
     useEffect(() => {
         setUsername('');
@@ -33,6 +35,7 @@ const Employee = () => {
             // Check if response is an array or wrapped in an object
             const employeesList = Array.isArray(response) ? response : (response.employees || []);
             setEmployees(employeesList);
+            setEmployeesStore(employeesList);
         } catch (error) {
             console.error('Error fetching employees:', error);
             toast.error('Failed to fetch employees');
