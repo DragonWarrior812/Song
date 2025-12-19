@@ -2,6 +2,8 @@ import React, {useState} from 'react';
 import { useAuthStore } from '../../../store/authStore';
 import { useNavigate } from 'react-router-dom';
 import { authAPI } from '../../../api/auth';
+import { employeeAPI } from '../../../api/employee';
+import { useEmployeeStore } from '../../../store/employeeStore';
 import {
   CButton,
   CCard,
@@ -25,6 +27,7 @@ const Register = () => {
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
   const setAuth = useAuthStore(state => state.setAuth);
+  const setEmployees = useEmployeeStore(state => state.setEmployees);
   const navigate = useNavigate();
   const credentials = {
     username,
@@ -53,9 +56,17 @@ const Register = () => {
     
     try {
       const response = await authAPI.register(credentials);
-      setAuth(response.token, response.user);
-      toast.success("Registration successful");
-      navigate('/');
+      if (response.status === 200) {
+        setAuth(response.token, response.user);
+        const users = await employeeAPI.getEmployees();
+        setEmployees(users);
+        toast.success(response.message);
+        navigate('/');
+      } else if (response.status === 400) {
+        toast.error(response.message);
+      } else {
+        toast.error(response.message);
+      }
     } catch (error) {
       toast.error("Registration failed");
     }

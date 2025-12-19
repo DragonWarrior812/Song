@@ -1,14 +1,76 @@
-import React from 'react';
-import { Table } from 'antd';
+import React, { useState, useEffect } from 'react';
 import { CContainer, CRow, CCol, CCard, CCardBody, CCardHeader } from '@coreui/react';
 import { CForm, CFormInput, CFormSelect, CButton } from '@coreui/react';
-import { CTable, CTableHead, CTableBody, CTableHeaderCell, CTableRow, CTableDataCell } from '@coreui/react';
+import { CTable } from '@coreui/react';
+import { employeeAPI } from '../../api/employee';
+import { toast } from 'react-hot-toast';
+import { CIcon } from '@coreui/icons-react';
+import { cilTrash, cilSave, cilX, cilFile } from '@coreui/icons';
 
 const Employee = () => {
+    const [role, setRole] = useState('user');
+    const [username, setUsername] = useState('');
+    const [email, setEmail] = useState('');
+    const [address, setAddress] = useState('');
+    const [phone, setPhone] = useState('');
+    const [password, setPassword] = useState('');
+    const [employees, setEmployees] = useState([]);
+    const [items, setItems] = useState([]);
+
+    // Ensure fields are empty on component mount
+    useEffect(() => {
+        setUsername('');
+        setEmail('');
+        setAddress('');
+        setPhone('');
+        setPassword('');
+        setRole('user');
+    }, []);
+
+    const fetchEmployees = async () => {
+        try {
+            const response = await employeeAPI.getEmployees();
+            // Check if response is an array or wrapped in an object
+            const employeesList = Array.isArray(response) ? response : (response.employees || []);
+            setEmployees(employeesList);
+        } catch (error) {
+            console.error('Error fetching employees:', error);
+            toast.error('Failed to fetch employees');
+        }
+    }
+    
+    useEffect(() => {
+        fetchEmployees();
+    }, []);
+
+    useEffect(() => {
+        const tableItems = employees.map((employee, index) => ({
+            number: index + 1,
+            id: employee.id,
+            username: employee.username,
+            email: employee.email,
+            phone: employee.phone || '',
+            address: employee.address || '',
+            actions: (
+                <CButton 
+                    color="danger" 
+                    variant="outline" 
+                    type="button" 
+                    size="sm" 
+                    onClick={() => handleDelete(employee.id)}
+                >
+                    <CIcon icon={cilTrash} /> Delete
+                </CButton>
+            ),
+            _cellProps: { id: { scope: 'row' } },
+        }));
+        setItems(tableItems);
+    }, [employees]);
+
     const columns = [
         {
-            key: 'id',
-            label: '#',
+            key: 'number',
+            label: 'No.',
             _props: { scope: 'col' },
         },
         {
@@ -32,55 +94,59 @@ const Employee = () => {
             _props: { scope: 'col' },
         },
         {
-            key: 'city',
-            label: 'City',
-            _props: { scope: 'col' },
-        },
-        {
             key: 'actions',
             label: 'Actions',
             _props: { scope: 'col' },
         }
     ]
-    
-    const items = [
-        {
-            id: 1,
-            username: 'Mark',
-            email: 'mark@example.com',
-            phone: '1234567890',
-            address: '123 Main St',
-            city: 'Anytown',
-            actions: <CButton color="danger" variant="outline" type="button" size="sm">Delete</CButton>,
-            _cellProps: { id: { scope: 'row' } },
-        },
-        {
-            id: 2,
-            username: 'Jacob',
-            email: 'jacob@example.com',
-            phone: '1234567890',
-            address: '123 Main St',
-            city: 'Anytown',
-            actions: <CButton color="danger" variant="outline" type="button" size="sm">Delete</CButton>,
-            _cellProps: { id: { scope: 'row' } },
-        },
-        {
-            id: 3,
-            username: 'Larry',
-            email: 'larry@example.com',
-            phone: '1234567890',
-            address: '123 Main St',
-            city: 'Anytown',
-            actions: <CButton color="danger" variant="outline" type="button" size="sm">Delete</CButton>,
-            _cellProps: { id: { scope: 'row' } },
-        },
-    ];
 
-    const handleSave = () => {
-        console.log('save');
+    const handleDelete = async (id) => {
+        const response = await employeeAPI.deleteEmployee(id);
+        if (response.status === 200) {
+            toast.success(response.message);
+            fetchEmployees();
+        } else {
+            toast.error(response.message);
+        }
     }
+
+    const handleRegister = async () => {
+        if (username === '' || email === '' || address === '' || phone === '' || password === '' || role === '') {
+            toast.error('Please fill all fields');
+            return;
+        }
+        const credentials = {
+            username: username,
+            email: email,
+            address: address,
+            phone: phone,
+            password: password,
+            role: role,
+        }
+        console.log('credentials', credentials);
+        try {
+            const response = await employeeAPI.createEmployee(credentials);
+            if (response.status === 200) {
+                toast.success(response.message);
+                handleCancel(); // Clear form after successful creation
+                fetchEmployees();
+            } else if (response.status === 400) {
+                toast.error(response.message);
+            } else {
+                toast.error(response.message);
+            }
+        } catch (error) {
+            toast.error(error.message);
+        }
+    }
+    
     const handleCancel = () => {
-        console.log('cancel');
+        setUsername('');
+        setEmail('');
+        setAddress('');
+        setPhone('');
+        setPassword('');
+        setRole('user');
     }
 
     return (
@@ -88,35 +154,86 @@ const Employee = () => {
             <CCard className="mb-4">
                 <CCardHeader><h3>Employee</h3></CCardHeader>
                 <CCardBody>
-                    <CForm>
-                        <CRow>
+                    <CForm autoComplete="off">
+                        <CRow className="mb-3">
                             <CCol lg={6}>
-                                <CFormInput type="text" label="First Name" />
+                                <CFormInput 
+                                    type="text" 
+                                    label="Username" 
+                                    value={username} 
+                                    autoComplete="off"
+                                    onChange={(e) => {
+                                        setUsername(e.target.value);
+                                    }} 
+                                />
                             </CCol>
-                            <CCol lg={6}>   
-                                <CFormInput type="text" label="Last Name" />
+                            <CCol lg={6}>
+                                <CFormInput 
+                                    type="text" 
+                                    label="Email" 
+                                    value={email} 
+                                    placeholder="email@gmail.com" 
+                                    autoComplete="off"
+                                    onChange={(e) => {
+                                        setEmail(e.target.value);
+                                    }} 
+                                />
+                            </CCol>
+                        </CRow>
+                        <CRow className="mb-3">
+                            <CCol lg={6}>
+                                <CFormInput 
+                                    type="text" 
+                                    label="Address" 
+                                    value={address} 
+                                    autoComplete="off"
+                                    onChange={(e) => {
+                                        setAddress(e.target.value);
+                                    }} 
+                                />
+                            </CCol>
+                            <CCol lg={6}>
+                                <CFormInput 
+                                    type="text" 
+                                    label="Phone" 
+                                    value={phone} 
+                                    autoComplete="off"
+                                    onChange={(e) => {
+                                        setPhone(e.target.value);
+                                    }} 
+                                />
+                            </CCol>
+                        </CRow>
+                        <CRow className="mb-3">
+                            <CCol lg={6}>
+                                <CFormInput 
+                                    type="password" 
+                                    label="Password" 
+                                    value={password} 
+                                    autoComplete="new-password"
+                                    onChange={(e) => {
+                                        setPassword(e.target.value);
+                                    }} 
+                                />
+                            </CCol>
+                            <CCol lg={6}>
+                                <CFormSelect 
+                                    type="text" 
+                                    label="Role" 
+                                    value={role} 
+                                    onChange={(e) => {
+                                        setRole(e.target.value);
+                                    }}
+                                >
+                                    <option value="admin">admin</option>
+                                    <option value="user">user</option>
+                                </CFormSelect>
                             </CCol>
                         </CRow>
                         <CRow>
-                            <CCol lg={6}>
-                                <CFormInput type="text" label="Email" />
-                            </CCol>
-                            <CCol lg={6}>
-                                <CFormInput type="text" label="Phone" />
-                            </CCol>
-                        </CRow>
-                        <CRow>
-                            <CCol lg={6}>
-                                <CFormInput type="text" label="Address" />
-                            </CCol>
-                            <CCol lg={6}>
-                                <CFormInput type="text" label="City" />
-                            </CCol>
-                        </CRow>
-                        <CRow className="mt-4">
                             <CCol lg={12}>
-                                <CButton color="primary" variant="outline" type="submit" size="lg">Save</CButton>
-                                <CButton style={{ marginLeft: '20px' }} color="danger" variant="outline" type="button" onClick={() => {}} size="lg">Cancel</CButton>
+                                <CButton color="primary" variant="outline" type="submit" size="lg" onClick={handleRegister}><CIcon icon={cilSave} /> Save</CButton>
+                                <CButton style={{ marginLeft: '20px' }} color="danger" variant="outline" type="button" onClick={() => handleCancel()} size="lg"><CIcon icon={cilX} /> Cancel</CButton>
                             </CCol>
                         </CRow>
                     </CForm>

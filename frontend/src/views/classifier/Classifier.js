@@ -46,7 +46,7 @@ const Classifier = () => {
   const [searchEmployeeId, setSearchEmployeeId] = useState(0);  
   
   const employees = useEmployeeStore(state => state.employees);
-  
+  console.log('employees---------------', employees);
   useEffect(() => {
     // Only load data when employees are available
     if (employees && employees.length > 0) {

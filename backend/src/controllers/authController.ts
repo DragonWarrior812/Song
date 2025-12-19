@@ -8,12 +8,15 @@ interface User extends RowDataPacket {
   id: number;
   username: string;
   email: string;
+  address: string;
+  phone: string;
   password: string;
+  role: string;
 }
 
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { username, email, password } = req.body;
+    const { username, email, password, address, phone, role } = req.body;
     console.log('register body--------------', req.body);
     if (!username || !email || !password) {
       res.status(400).json({ message: 'All fields are required' });
@@ -27,7 +30,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     );
 
     if (existingUsers.length > 0) {
-      res.status(400).json({ message: 'User already exists' });
+      res.status(400).json({ status: 400, message: 'User already exists' });
       return;
     }
 
@@ -36,8 +39,8 @@ export const register = async (req: Request, res: Response): Promise<void> => {
 
     // Insert user
     const [result] = await pool.query<ResultSetHeader>(
-      'INSERT INTO users (username, email, password) VALUES (?, ?, ?)',
-      [username, email, hashedPassword]
+      'INSERT INTO users (username, email, password, address, phone, role) VALUES (?, ?, ?, ?, ?, ?)',
+      [username, email, hashedPassword, address, phone, role]
     );
 
     // Generate token
@@ -47,7 +50,8 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       { expiresIn: '24h' }
     );
 
-    res.status(201).json({
+    res.status(200).json({
+      status: 200,
       message: 'User registered successfully',
       token,
       user: {
@@ -57,15 +61,14 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       }
     });
   } catch (error) {
-    console.error('Register error:', error);
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ status: 500, message: 'Server error' });
   }
 };
 
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
     const { username, password } = req.body;
-    console.log('login body--------------', req.body);
+    
     if (!username || !password) {
       res.status(400).json({ message: 'Email and password are required' });
       return;

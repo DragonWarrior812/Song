@@ -65,7 +65,6 @@ import { RowDataPacket, ResultSetHeader } from 'mysql2';
         params = [startParam, endParam];
       }
       const [products] = await pool.query<RowDataPacket[]>(query, params);
-      console.log('products---------------', products);
       res.status(200).json(products);
     } catch (error) {
       console.error('Get products error:', error);

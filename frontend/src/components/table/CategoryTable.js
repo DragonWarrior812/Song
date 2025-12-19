@@ -1,6 +1,7 @@
 import React, {useState, useMemo} from 'react';
 import { CContainer, CTable, CTableHead, CTableBody, CTableHeaderCell, CTableRow, CTableDataCell, CButton } from '@coreui/react';
-
+import { CIcon } from '@coreui/icons-react';
+import { cilTrash, cilSave, cilX, cilFile } from '@coreui/icons';
 const CategoryTable = ({categoryData}) => {
     return (
         <CContainer>
@@ -25,7 +26,7 @@ const CategoryTable = ({categoryData}) => {
                                 )}
                                 <CTableDataCell>{row.category}</CTableDataCell>
                                 <CTableDataCell>${row.price > 0 ? row.price.toFixed(2) : ''}</CTableDataCell>
-                                <CTableDataCell><CButton color="danger" variant="outline" type="button" size="dm">Delete</CButton></CTableDataCell>
+                                <CTableDataCell><CButton color="danger" variant="outline" type="button" size="dm"><CIcon icon={cilTrash} /> Delete</CButton></CTableDataCell>
                             </CTableRow>
                         ));
                     })}

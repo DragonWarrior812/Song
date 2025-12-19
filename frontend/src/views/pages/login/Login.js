@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authAPI } from '../../../api/auth';
-import { classifierAPI } from '../../../api/classifier';
+import { employeeAPI } from '../../../api/employee';
 import {
   CButton,
   CCard,
@@ -49,8 +49,8 @@ const Login = () => {
         return;
       } else if (auth.status === 200) {
         setAuth(auth.token, auth.user);
-        const employees = await classifierAPI.getEmployees();
-        setEmployees(employees);
+        const users = await employeeAPI.getEmployees();
+        setEmployees(users);
         toast.success("Login successful");
         navigate('/');
       }

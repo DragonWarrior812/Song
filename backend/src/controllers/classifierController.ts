@@ -28,16 +28,6 @@ export const createClassifier = async (req: AuthRequest, res: Response): Promise
   }
 }
 
-export const getEmployees = async (req: AuthRequest, res: Response): Promise<void> => {
-  try {
-    const [employees] = await pool.query<RowDataPacket[]>('SELECT id, username FROM users');
-    res.status(200).json(employees);
-  } catch (error) {
-    console.error('Get employees error:', error);
-    res.status(500).json({ message: 'Server error' });
-  }
-}
-
 export const getClaProcesses = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const [processes] = await pool.query<RowDataPacket[]>(`SELECT id, name FROM claProcess WHERE type='cla'`);

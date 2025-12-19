@@ -28,6 +28,7 @@ const Production = () => {
     const [position, setPosition] = useState('');
     
     const employees = useEmployeeStore(state => state.employees);
+    console.log('employees---------------', employees);
     const [employeeId, setEmployeeId] = useState(employees[0].id);
     const [searchEmployeeId, setSearchEmployeeId] = useState(0);
     
