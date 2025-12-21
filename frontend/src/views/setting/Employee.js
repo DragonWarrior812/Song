@@ -52,14 +52,15 @@ const Employee = () => {
             id: employee.id,
             username: employee.username,
             email: employee.email,
+            role: employee.role,
             phone: employee.phone || '',
             address: employee.address || '',
             actions: (
                 <CButton 
-                    color="danger" 
-                    variant="outline" 
-                    type="button" 
-                    size="sm" 
+                    color="danger"
+                    variant="outline"
+                    type="button"
+                    size="sm"
                     onClick={() => handleDelete(employee.id)}
                 >
                     <CIcon icon={cilTrash} /> Delete
@@ -89,6 +90,11 @@ const Employee = () => {
         {
             key: 'phone',
             label: 'Phone',
+            _props: { scope: 'col' },
+        },
+        {
+            key: 'role',
+            label: 'Role',
             _props: { scope: 'col' },
         },
         {

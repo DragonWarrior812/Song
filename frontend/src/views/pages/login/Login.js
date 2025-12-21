@@ -51,8 +51,8 @@ const Login = () => {
         setAuth(auth.token, auth.user);
         const users = await employeeAPI.getEmployees();
         setEmployeesStore(users);
-        toast.success("Login successful");
-        navigate('/');
+        //toast.success("Login successful");
+        navigate('/dashboard');
       }
     } catch (error) {
       toast.error("Login failed");
