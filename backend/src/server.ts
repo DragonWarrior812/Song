@@ -6,6 +6,7 @@ import classifierRoutes from './routes/classifierRoutes';
 import productRoutes from './routes/productRoutes';
 import categoryRoutes from './routes/categoryRoutes';
 import employeeRoutes from './routes/employeeRoutes';
+import trailsRoutes from './routes/trailsRoutes';
 
 dotenv.config();
 
@@ -23,11 +24,12 @@ app.use('/api/classifier', classifierRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/employees', employeeRoutes);
+app.use('/api/trails', trailsRoutes);
 
 // Health check
-app.get('/health', (req, res) => {
-  res.json({ status: 'OK', message: 'OutfitPack API is running' });
-});
+// app.get('/health', (req, res) => {
+//   res.json({ status: 'OK', message: 'OutfitPack API is running' });
+// });
 
 // Start server
 app.listen(PORT, () => {

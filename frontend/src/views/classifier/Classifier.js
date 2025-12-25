@@ -7,14 +7,19 @@ import { cilSave, cilX, cilFile } from '@coreui/icons';
 import { toast } from 'react-hot-toast';
 //import DateRangePicker from 'src/components/datepicker/DateRangePicker'
 //import PayrollTable from 'src/components/payroll/PayrollTable'
-import { DatePicker } from 'antd';
-import ClassifierTable from 'src/components/table/ClassifierTable'
-import classifierAPI from 'src/api/classifier'
+import dayjs from 'dayjs';
+// import customParseFormat from 'dayjs/plugin/customParseFormat';
+import isoWeek from 'dayjs/plugin/isoWeek';
+import { CDatePicker } from '@coreui/react-pro'
+import '@coreui/coreui-pro/dist/css/coreui.min.css';
+
+import ClassifierTable from 'src/components/table/ClassifierTable';
+import classifierAPI from 'src/api/classifier';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import dayjs from 'dayjs';
-import customParseFormat from 'dayjs/plugin/customParseFormat';
-dayjs.extend(customParseFormat);
+// import customParseFormat from 'dayjs/plugin/customParseFormat';
+// dayjs.extend(customParseFormat);
+dayjs.extend(isoWeek);
 
 const formatDate = (date) => {
   const d = date || new Date(date);
@@ -324,7 +329,7 @@ const Classifier = () => {
                     ))
                   }
                 </CFormSelect> */}
-                <CFormInput type="number" label="Cantidad" min="0" onChange={(e) => setCount(Number(e.target.value))}/>
+                <CFormInput type="number" label="Cantidad" min="0" value={count} onChange={(e) => setCount(Number(e.target.value))}/>
               </CCol>
             </CRow>
             <CRow className="mb-4">
@@ -337,16 +342,7 @@ const Classifier = () => {
       </CCard>
       <CRow className="mb-4">
         <CCol lg={2}>
-          {/* <DateRangePicker
-            startDate={startDate}
-            endDate={endDate}
-            onStartDateChange={setStartDate}
-            onEndDateChange={setEndDate}
-            startLabel=""
-            endLabel=""
-            format="MM/DD/YYYY"
-          /> */}
-          <DatePicker defaultValue={dayjs()} picker="week" size="large" onChange={(date, dateString) => {
+          {/* <DatePicker defaultValue={dayjs()} picker="week" size="large" onChange={(date, dateString) => {
             if (date) {
               const newStartDate = date.format('YYYY-MM-DD');
               const newEndDate = date.add(5, 'day').format('YYYY-MM-DD');
@@ -358,7 +354,47 @@ const Classifier = () => {
               setEndDate(null);
               loadTableData(null, null, searchEmployeeId);
             }
-          }} />
+          }} /> */}
+          <CDatePicker
+            locale="en-US" 
+            selectionType="week"
+            onDateChange={(date) => {
+                if (!date) {
+                    setStartDate(null);
+                    setEndDate(null);
+                    loadTableData(null, null, searchEmployeeId);
+                    return;
+                }
+
+                // Parse week string "2025W51"
+                const weekString = String(date);
+                const weekMatch = weekString.match(/(\d{4})W(\d{1,2})/);
+                
+                if (!weekMatch) {
+                    console.error('Invalid week format:', date);
+                    toast.error('Invalid week format');
+                    return;
+                }
+
+                const year = parseInt(weekMatch[1], 10);
+                const weekNumber = parseInt(weekMatch[2], 10);
+
+                // Get Monday of the specified week
+                const weekStart = dayjs().year(year).isoWeek(weekNumber).startOf('isoWeek');
+                
+                // Get Saturday (5 days from Monday) - for Monday to Saturday week
+                const weekEnd = weekStart.add(5, 'day');
+                
+                const newStartDate = weekStart.format('YYYY-MM-DD');
+                const newEndDate = weekEnd.format('YYYY-MM-DD');
+                
+                console.log(`Week ${weekNumber} of ${year}:`, newStartDate, 'to', newEndDate);
+                
+                setStartDate(newStartDate);
+                setEndDate(newEndDate);
+                loadTableData(newStartDate, newEndDate, searchEmployeeId);
+            }}
+          />
         </CCol>
         <CCol lg={2}>
           <CFormSelect defaultValue={0} onChange={(e) => {

@@ -3,16 +3,6 @@ import pool from '../config/database';
 import { AuthRequest } from '../middleware/auth';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
 
-interface Classifier extends RowDataPacket {
-  id: number;
-  user_id: number;
-  process_name: string;
-  process_kind: string;
-  process_count: number;
-  created_at: Date;
-  updated_at: Date;
-}
-
 export const createClassifier = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
    const { employeeId, processId, categoryId, count } = req.body;
@@ -58,7 +48,7 @@ export const getClassifiers = async (req: AuthRequest, res: Response): Promise<v
     const employeeParam = employeeId ? Number(employeeId) : 0;
     let query1 = '';
     if (employeeParam > 0) {
-      query1 = `AND c.employeeId = ?`;
+      query1 = ` AND c.employeeId = ?`;
     }
     const query = `
       SELECT
@@ -75,7 +65,7 @@ export const getClassifiers = async (req: AuthRequest, res: Response): Promise<v
       LEFT JOIN claCategories cc ON cc.id = c.categoryId
       WHERE DATE(c.created_at) BETWEEN ? AND ?
       ${query1}
-      ORDER BY c.created_at DESC  
+      ORDER BY c.created_at DESC
     `;
     let classifiers = [];
     if(employeeParam > 0) {

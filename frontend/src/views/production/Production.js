@@ -6,15 +6,18 @@ import { cilSave, cilX, cilFile } from '@coreui/icons';
 import { useEmployeeStore } from '../../store/employeeStore';
 import { productAPI } from '../../api/product';
 import { useState, useEffect } from 'react';
-//import DatePicker from '../../components/datepicker/DatePicker';
 import ProductTable from '../../components/table/ProductTable';
-import { DatePicker } from 'antd';
+//import { DatePicker } from 'antd';
 import dayjs from 'dayjs';
-import customParseFormat from 'dayjs/plugin/customParseFormat';
+// import customParseFormat from 'dayjs/plugin/customParseFormat';
+import isoWeek from 'dayjs/plugin/isoWeek';
+import { CDatePicker } from '@coreui/react-pro'
+import '@coreui/coreui-pro/dist/css/coreui.min.css';
 import { toast } from 'react-hot-toast';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-dayjs.extend(customParseFormat);
+//dayjs.extend(customParseFormat);
+dayjs.extend(isoWeek);
 
 const Production = () => {
     const [categories, setCategories] = useState([]);
@@ -113,7 +116,7 @@ const Production = () => {
             position: position
         }
         const response = await productAPI.createProduct(data);
-        console.log('response---------------', response.status);
+        
         if(response.status === 200 && response.message === 'success') {
             toast.success('SUCCESS');
             setSearchEmployeeId(employeeId);
@@ -266,10 +269,15 @@ const Production = () => {
                                 </CRow>
                                 <CRow className="mb-4">
                                     <CCol lg={12}>
-                                        <CFormInput type="date" label="Fecha de Cierre" defaultValue={dayjs().format('YYYY-MM-DD')} onChange={(e) => {
+                                        {/* <CFormInput type="date" label="Fecha de Cierre" defaultValue={dayjs().format('YYYY-MM-DD')} onChange={(e) => {
                                             e.preventDefault();
                                             const newDate = e.target.value;
                                             setProductDate(dayjs(newDate).format('YYYY-MM-DD'));
+                                        }}/> */}
+                                        <CDatePicker label="Fecha de Cierre" locale="en-US" onDateChange={(date) => {
+                                            //alert(dayjs(date).format('YYYY-MM-DD'));
+                                            const newDate = dayjs(date).format('YYYY-MM-DD');
+                                            setProductDate(newDate);
                                         }}/>
                                     </CCol>
                                 </CRow>
@@ -321,7 +329,7 @@ const Production = () => {
             </CCard>
             <CRow>
                 <CCol lg={2} className="mb-4">
-                    <DatePicker defaultValue={dayjs()} picker="week" size="large" onChange={(date, dateString) => {
+                    {/* <DatePicker defaultValue={dayjs()} picker="week" size="large" onChange={(date, dateString) => {
                         if (date) {
                             const newStartDate = date.format('YYYY-MM-DD');
                             const newEndDate = date.add(5, 'day').format('YYYY-MM-DD');
@@ -333,7 +341,47 @@ const Production = () => {
                             setEndDate(null);
                             loadTableData(null, null, searchEmployeeId);
                           }
-                    }} />
+                    }} /> */}
+                    <CDatePicker
+                        locale="en-US" 
+                        selectionType="week"
+                        onDateChange={(date) => {
+                            if (!date) {
+                                setStartDate(null);
+                                setEndDate(null);
+                                loadTableData(null, null, searchEmployeeId);
+                                return;
+                            }
+
+                            // Parse week string "2025W51"
+                            const weekString = String(date);
+                            const weekMatch = weekString.match(/(\d{4})W(\d{1,2})/);
+                            
+                            if (!weekMatch) {
+                                console.error('Invalid week format:', date);
+                                toast.error('Invalid week format');
+                                return;
+                            }
+
+                            const year = parseInt(weekMatch[1], 10);
+                            const weekNumber = parseInt(weekMatch[2], 10);
+
+                            // Get Monday of the specified week
+                            const weekStart = dayjs().year(year).isoWeek(weekNumber).startOf('isoWeek');
+                            
+                            // Get Saturday (5 days from Monday) - for Monday to Saturday week
+                            const weekEnd = weekStart.add(5, 'day');
+                            
+                            const newStartDate = weekStart.format('YYYY-MM-DD');
+                            const newEndDate = weekEnd.format('YYYY-MM-DD');
+                            
+                            console.log(`Week ${weekNumber} of ${year}:`, newStartDate, 'to', newEndDate);
+                            
+                            setStartDate(newStartDate);
+                            setEndDate(newEndDate);
+                            loadTableData(newStartDate, newEndDate, searchEmployeeId);
+                        }}
+                    />
                 </CCol>
                 <CCol lg={2} className="mb-4">
                     <CFormSelect defaultValue={0} onChange={(e) => {

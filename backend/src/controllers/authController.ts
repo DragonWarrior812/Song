@@ -17,7 +17,7 @@ interface User extends RowDataPacket {
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
     const { username, email, password, address, phone, role } = req.body;
-    console.log('register body--------------', req.body);
+    
     if (!username || !email || !password) {
       res.status(400).json({ message: 'All fields are required' });
       return;

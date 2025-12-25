@@ -10,7 +10,4 @@ router.post('/', createProduct);
 router.get('/', getProducts);
 router.get('/categories', getCategories);
 
-// router.get('/getClaProcesses', getClaProcesses);
-// router.get('/getClaCategories', getClaCategories);
-
 export default router;

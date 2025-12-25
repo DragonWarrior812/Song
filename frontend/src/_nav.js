@@ -55,6 +55,12 @@ const _nav = [
     icon: <CIcon icon={cilNotes} customClassName="nav-icon" />,
   },
   {
+    component: CNavItem,
+    name: 'Recepcion de trailas',
+    to: '/trails',
+    icon: <CIcon icon={cilNotes} customClassName="nav-icon" />,
+  },
+  {
     component: CNavGroup,
     name: 'Setting',
     to: '/setting',

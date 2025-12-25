@@ -2,19 +2,19 @@ import api from './axios';
 
 export const classifierAPI = {
     createClassifier: async (classifier) => {
-        const response = await api.post('/classifier', classifier);
+        const response = await api.post(`/classifier`, classifier);
         return response.data;
     },
     getEmployees: async () => {
-        const response = await api.get('/classifier/employees');
+        const response = await api.get(`/classifier/employees`);
         return response.data;
     },
     getClaProcesses: async () => {
-        const response = await api.get('/classifier/getClaProcesses');
+        const response = await api.get(`/classifier/getClaProcesses`);
         return response.data;
     },
     getClaCategories: async () => {
-        const response = await api.get('/classifier/getClaCategories');
+        const response = await api.get(`/classifier/getClaCategories`);
         return response.data;
     },
     getClassifiers: async (params) => {
