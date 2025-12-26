@@ -9,4 +9,14 @@ export const trailsAPI = {
         const response = await api.get('/trails/suppliers');
         return response.data;
     },
+    getTrails: async (status, supplier, date) => {
+        const response = await api.get('/trails', {
+            params: {
+                status: status,
+                supplier: supplier,
+                date: date
+            }
+        });
+        return response.data;
+    }
 }

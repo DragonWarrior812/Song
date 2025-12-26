@@ -1,6 +1,5 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import classNames from 'classnames'
-
 import {
   CAvatar,
   CButton,
@@ -54,7 +53,9 @@ import WidgetsBrand from '../widgets/WidgetsBrand'
 import WidgetsDropdown from '../widgets/WidgetsDropdown'
 // import MainChart from './MainChart'
 import { ChartBarExample } from './ChartBar'
-import { DatePicker } from 'antd';
+//import { DatePicker } from 'antd';
+import { CDatePicker } from '@coreui/react-pro';
+import '@coreui/coreui-pro/dist/css/coreui.min.css'; // Import CoreUI PRO CSS
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 dayjs.extend(customParseFormat);
@@ -187,14 +188,18 @@ const Dashboard = () => {
       <CCard className="mb-4">
         <CCardBody>
           <CRow>
-            <CCol sm={5}>
+            <CCol sm={8}>
               {/* <h4 id="traffic" className="card-title mb-0">
                 Production
               </h4>
               <div className="small text-body-secondary">January - July 2023</div> */}
             </CCol>
-            <CCol sm={7} className="d-none d-md-block">
-               <DatePicker className="float-end me-3" defaultValue={dayjs()} picker="week" size="large"></DatePicker>
+            <CCol sm={3} className="d-none d-md-block">
+            <CDatePicker
+              locale="en-US"
+              className="float-end me-3"
+              selectionType="week"
+              onDateChange={(date) => {}} />
               {/* <CButton color="primary" className="float-end">
                 <CIcon icon={cilCloudDownload} />
               </CButton> */}

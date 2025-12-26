@@ -1,62 +1,285 @@
 import React, { useState, useEffect } from 'react'
 import { trailsAPI } from 'src/api/trails';
 import { CContainer, CRow, CCol, CFormSelect } from '@coreui/react';
-//import { DatePicker } from 'antd';
 import { CDatePicker } from '@coreui/react-pro';
 import '@coreui/coreui-pro/dist/css/coreui.min.css'; // Import CoreUI PRO CSS
+import { CAvatar, CBadge, CButton, CCollapse, CSmartTable } from '@coreui/react-pro'
 import dayjs from 'dayjs';
-import customParseFormat from 'dayjs/plugin/customParseFormat';
-dayjs.extend(customParseFormat);
+// import customParseFormat from 'dayjs/plugin/customParseFormat';
+// dayjs.extend(customParseFormat);
+
+const getBadge = (status) => {
+    switch (status) {
+      case 'Active': {
+        return 'success'
+      }
+      case 'Inactive': {
+        return 'secondary'
+      }
+      case 'Pending': {
+        return 'warning'
+      }
+      case 'Banned': {
+        return 'danger'
+      }
+      default: {
+        return 'primary'
+      }
+    }
+}
 
 const Trails = () => {
-    const [status, setStatus] = useState(null);
-    const [supplier, setSupplier] = useState(null);
+    const [status, setStatus] = useState('All');
+    const [supplier, setSupplier] = useState('All');
     const [statusList, setStatusList] = useState([]);
     const [supplierList, setSupplierList] = useState([]);
-    const [date, setDate] = useState(null);
+    const [date, setDate] = useState(dayjs().format('YYYY-MM'));
+    const [details, setDetails] = useState([]);
+    const [items, setItems] = useState([]);
+    // const columns = [
+    //   {
+    //     key: 'avatar',
+    //     label: '',
+    //     filter: false,
+    //     sorter: false,
+    //   },
+    //   {
+    //     key: 'name',
+    //     _style: { width: '20%' },
+    //   },
+    //   {
+    //     key: 'registered',
+    //     sorter: (item1, item2) => {
+    //       const a = new Date(item1.registered)
+    //       const b = new Date(item2.registered)
+    //       return a > b ? 1 : b > a ? -1 : 0
+    //     },
+    //   },
+    //   {
+    //     key: 'role',
+    //     _style: { width: '20%' },
+    //   },
+    //   'status',
+    //   {
+    //     key: 'show_details',
+    //     label: '',
+    //     _style: { width: '1%' },
+    //     filter: false,
+    //     sorter: false,
+    //   },
+    // ]
+    const columns = [
+      {
+        key: 'po_number',
+        label: '#PO',
+        filter: false,
+      },
+      {
+        key: 'invoice_date',
+        label: 'Fecha invoice',
+        _style: { width: '10%' },
+        filter: false,
+      },
+      {
+        key: 'supplier',
+        label: 'Proveedor',
+        _style: { width: '10%' },
+      },
+      {
+        key: 'city',
+        label: 'Origen',
+      },
+      {
+        key: 'packaging',
+        label: 'Presentacio',
+      },
+      {
+        key: 'quantity',
+        label: 'Cantidad',
+        filter: false,
+      },
+      {
+        key: 'weight_lbs',
+        label: 'Libras',
+        filter: false,
+      },
+      {
+        key: 'validated_po',
+        label: '#PO validacio',
+        filter: false,
+      },
+      {
+        key: 'arrival_date',
+        label: 'Fecha llegada',
+        filter: false,
+      },
+      {
+        key: 'truck_code',
+        label: 'Camion',
+        filter: false,
+      },
+      {
+        key: 'location',
+        label: 'Locacio',
+        filter: false,
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        filter: false,
+        _style: { width: '10%' },
+      }
+    ]
+    
+    const toggleDetails = (id) => {
+      const position = details.indexOf(id)
+      let newDetails = [...details]
+      if (position === -1) {
+        newDetails = [...details, id]
+      } else {
+        newDetails.splice(position, 1)
+      }
+      setDetails(newDetails)
+    }
+
     useEffect(() => {
-        const loadData = async () => {
-            const [statusList, supplierList] = await Promise.all([
-                trailsAPI.getStatuses(),
-                trailsAPI.getSuppliers()
-            ]);
-            setStatusList(statusList);
-            setSupplierList(supplierList);
-        }
         loadData();
+        loadTableData();
     }, []);
+   
+    const loadData = async () => {
+        const [statusList, supplierList] = await Promise.all([
+            trailsAPI.getStatuses(),
+            trailsAPI.getSuppliers()
+        ]);
+        setStatusList(statusList);
+        setSupplierList(supplierList);
+    }
+    const loadTableData = async (status, supplier, date) => {
+        const trails = await trailsAPI.getTrails(status, supplier, date);
+        setItems(trails);
+    }
 
     return (
         <CContainer>
             <CRow>
                 <CCol lg={3}>
-                    <CFormSelect label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-                        {statusList.map(status => (
-                            <option key={status.id} value={status.id}>{status.name}</option>
-                        ))}
-                    </CFormSelect>
+                  <CFormSelect label="Status" value={status} onChange={(e) => {
+                    e.preventDefault();
+                    const newStatus = e.target.value;
+                    setStatus(newStatus);
+                    loadTableData(newStatus, supplier, date);
+                  }}>
+                    <option value="All">All</option>
+                    {statusList.map(status => (
+                        <option key={status.id} value={status.id}>{status.name}</option>
+                    ))}
+                  </CFormSelect>
                 </CCol>
                 <CCol lg={3}>
-                    <CFormSelect label="Supplier" value={supplier} onChange={(e) => setSupplier(e.target.value)}>   
-                        {supplierList.map(supplier => (
-                            <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
-                        ))}
-                    </CFormSelect>
+                  <CFormSelect label="Supplier" value={supplier} onChange={(e) => {
+                    e.preventDefault();
+                    const newSupplier = e.target.value;
+                    setSupplier(newSupplier);
+                    loadTableData(status, newSupplier, date);
+                  }}>   
+                    <option value="All">All</option>
+                    {supplierList.map(supplier => (
+                        <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
+                    ))}
+                  </CFormSelect>
                 </CCol>
                 <CCol lg={3}>
-                    {/* <DatePicker defaultValue={dayjs()} picker="month" size="large" style={{ width: '100%' }} onChange={(date, dateString) => {
+                  <CDatePicker 
+                    defaultValue={dayjs().format('YYYY-MM')} 
+                    label="Select Month"
+                    locale="en-US"  
+                    selectionType="month"
+                    placeholder="Select Month"
+                    onDateChange = {(date) => {
+                        loadTableData(status, supplier, date);
                         if (date) {
-                            setDate(date.format('YYYY-MM'));
+                          setDate(date);
                         } else {
-                            setDate(null);
+                          setDate(dayjs().format('YYYY-MM'));
                         }
-                    }} /> */}
-                    <CDatePicker label="Month Picker" locale="en-US"  selectionType="month"/>
+                    }}
+                  />
                 </CCol>
             </CRow>
             <CRow>
                 <CCol lg={12}>
-            
+                    <CSmartTable
+                        activePage={1}
+                        cleaner
+                        clickableRows
+                        columns={columns}
+                        columnFilter
+                        //columnSorter
+                        //footer
+                        items={items}
+                        itemsPerPageSelect
+                        itemsPerPage={5}
+                        pagination
+                        onFilteredItemsChange={(items) => {
+                            console.log('onFilteredItemsChange')
+                            console.table(items)
+                        }}
+                        onSelectedItemsChange={(items) => {
+                            console.log('onSelectedItemsChange')
+                            console.table(items)
+                        }}
+                        scopedColumns={{
+                            po_number: (item) => (
+                              <td>{item.po_number}</td>
+                            ),
+                            invoice_date: (item) => (
+                              <td>{item.invoice_date}</td>
+                            ),
+                            supplier: (item) => (
+                              <td>{item.supplier}</td>
+                            ),
+                            origin: (item) => (
+                              <td>{item.origin_id}</td>
+                            ),
+                            packing_type: (item) => (
+                              <td>{item.packing_type_id}</td>
+                            ),
+                            quantity: (item) => (
+                              <td>{item.quantity}</td>
+                            ),
+                            weight_lbs: (item) => (
+                              <td>{item.weight_lbs}</td>
+                            ),
+                            validated_po: (item) => (
+                              <td>{item.validated_po}</td>
+                            ),
+                            arrival_date: (item) => (
+                              <td>{item.arrival_date}</td>
+                            ),
+                            truck_code: (item) => (
+                              <td>{item.truck_code}</td>
+                            ),
+                            location: (item) => (
+                              <td>{item.location}</td>
+                            ),
+                            status: (item) => (
+                              <td>{item.status}</td>
+                            ),
+                        }}
+                        //selectable
+                        sorterValue={{ column: 'status', state: 'asc' }}
+                        tableFilter
+                        tableProps={{
+                            className: 'add-this-custom-class',
+                            responsive: true,
+                            striped: true,
+                            hover: true,
+                        }}
+                        tableBodyProps={{
+                            className: 'align-middle',
+                        }}
+                    />
                 </CCol>
             </CRow>
         </CContainer>
