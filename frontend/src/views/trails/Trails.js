@@ -165,35 +165,35 @@ const Trails = () => {
             <CRow>
                 <CCol lg={3}>
                   <CFormSelect label="Status" value={status} onChange={(e) => {
-                    e.preventDefault();
-                    const newStatus = e.target.value;
-                    setStatus(newStatus);
-                    loadTableData(newStatus, supplier, date);
-                  }}>
-                    <option value="All">All</option>
-                    {statusList.map(status => (
-                        <option key={status.id} value={status.id}>{status.name}</option>
-                    ))}
+                      e.preventDefault();
+                      const newStatus = e.target.value;
+                      setStatus(newStatus);
+                      loadTableData(newStatus, supplier, date);
+                    }}>
+                      <option value="All">All</option>
+                      {statusList.map(status => (
+                          <option key={status.id} value={status.id}>{status.name}</option>
+                      ))}
                   </CFormSelect>
                 </CCol>
                 <CCol lg={3}>
                   <CFormSelect label="Supplier" value={supplier} onChange={(e) => {
-                    e.preventDefault();
-                    const newSupplier = e.target.value;
-                    setSupplier(newSupplier);
-                    loadTableData(status, newSupplier, date);
-                  }}>   
-                    <option value="All">All</option>
-                    {supplierList.map(supplier => (
-                        <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
-                    ))}
+                      e.preventDefault();
+                      const newSupplier = e.target.value;
+                      setSupplier(newSupplier);
+                      loadTableData(status, newSupplier, date);
+                    }}>   
+                      <option value="All">All</option>
+                      {supplierList.map(supplier => (
+                          <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
+                      ))}
                   </CFormSelect>
                 </CCol>
                 <CCol lg={3}>
                   <CDatePicker 
                     defaultValue={dayjs().format('YYYY-MM')} 
                     label="Select Month"
-                    locale="en-US"  
+                    locale="en-US"
                     selectionType="month"
                     placeholder="Select Month"
                     onDateChange = {(date) => {

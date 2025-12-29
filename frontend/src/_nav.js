@@ -52,7 +52,7 @@ const _nav = [
     component: CNavItem,
     name: 'Prensa',
     to: '/prensa',
-    icon: <CIcon icon={cilNotes} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilPencil} customClassName="nav-icon" />,
   },
   {
     component: CNavItem,
