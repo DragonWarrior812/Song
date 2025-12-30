@@ -356,7 +356,8 @@ const Classifier = () => {
             }
           }} /> */}
           <CDatePicker
-            locale="en-US" 
+            locale="en-US"
+            placeholder="Select Week"
             selectionType="week"
             onDateChange={(date) => {
                 if (!date) {

@@ -23,6 +23,16 @@ export const getSuppliers = async (req: AuthRequest, res: Response): Promise<voi
     }
 }
 
+export const getOrigins = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const [origins] = await pool.query<RowDataPacket[]>('SELECT id, city FROM origins');
+        res.status(200).json(origins);
+    } catch (error) {
+        console.error('Get origins error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+}
+
 export const getTrails = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const { status, supplier, date } = req.query;
@@ -37,6 +47,7 @@ export const getTrails = async (req: AuthRequest, res: Response): Promise<void> 
         
         let sql = `
             SELECT
+                t.id,
                 t.po_number,
                 DATE_FORMAT(t.invoice_date, '%Y-%m-%d') AS invoice_date,
                 s.name AS supplier,
@@ -84,3 +95,13 @@ export const getTrails = async (req: AuthRequest, res: Response): Promise<void> 
         res.status(500).json({ message: "Server error" });
     }
 };
+
+export const getPackagings = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const [packagings] = await pool.query<RowDataPacket[]>('SELECT id, name FROM packaging_types');
+        res.status(200).json(packagings);
+    } catch (error) {
+        console.error('Get packagings error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+}

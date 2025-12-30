@@ -344,6 +344,7 @@ const Production = () => {
                     }} /> */}
                     <CDatePicker
                         locale="en-US" 
+                        placeholder="Select Week"
                         selectionType="week"
                         onDateChange={(date) => {
                             if (!date) {

@@ -6,7 +6,7 @@ const ProductionControl = React.lazy(() => import('./views/production/Production
 const Employee = React.lazy(() => import('./views/setting/Employee')) //add component for employee
 const Category = React.lazy(() => import('./views/setting/Category')) //add component for category
 const Trails = React.lazy(() => import('./views/trails/Trails')) //add component for trails
-
+const Prensa = React.lazy(() => import('./views/prensa/Prensa')) //add component for prensa
 const Colors = React.lazy(() => import('./views/theme/colors/Colors'))
 const Typography = React.lazy(() => import('./views/theme/typography/Typography'))
 
@@ -64,6 +64,7 @@ const routes = [
   { path: '/employee', name: 'Empleado', element: Employee }, //add component for employee
   { path: '/category', name: 'Categoria', element: Category }, //add component for category
   { path: '/trails', name: 'Recepcion de trailas', element: Trails }, //add component for trails
+  { path: '/prensa', name: 'Prensa', element: Prensa }, //add component for prensa
   { path: '/theme', name: 'Theme', element: Colors, exact: true },
   { path: '/theme/colors', name: 'Colors', element: Colors },
   { path: '/theme/typography', name: 'Typography', element: Typography },
