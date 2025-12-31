@@ -68,7 +68,7 @@ const _nav = [
     items: [
       {
         component: CNavItem,
-        name: 'Employee',
+        name: 'Users',
         to: '/employee',
         icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
       },

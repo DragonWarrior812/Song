@@ -161,7 +161,7 @@ const Employee = () => {
     return (
         <CContainer>
             <CCard className="mb-4">
-                <CCardHeader><h3>Employee</h3></CCardHeader>
+                <CCardHeader><h3>User</h3></CCardHeader>
                 <CCardBody>
                     <CForm autoComplete="off">
                         <CRow className="mb-3">

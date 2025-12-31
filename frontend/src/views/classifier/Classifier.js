@@ -381,7 +381,7 @@ const Classifier = () => {
                 const weekNumber = parseInt(weekMatch[2], 10);
 
                 // Get Monday of the specified week
-                const weekStart = dayjs().year(year).isoWeek(weekNumber).startOf('isoWeek');
+                const weekStart = dayjs(`${year}-01-01`).isoWeek(weekNumber).startOf('isoWeek');
                 
                 // Get Saturday (5 days from Monday) - for Monday to Saturday week
                 const weekEnd = weekStart.add(5, 'day');

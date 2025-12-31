@@ -123,6 +123,7 @@ const Trails = () => {
       {
         key: 'arrival_date',
         label: 'Fecha llegada',
+        _style: { width: '10%' },
         filter: false,
       },
       {
@@ -191,7 +192,7 @@ const Trails = () => {
     return (
         <CContainer>
           <CCard className="mb-4">
-            <CCardHeader><h3>Control de produccion de Prensa</h3></CCardHeader>
+            <CCardHeader><h3>Recepcion de trailas</h3></CCardHeader>
               <CCardBody>
                 <CForm onSubmit={handleSubmit} className="row">
                     <CRow className="mb-4">
@@ -229,24 +230,24 @@ const Trails = () => {
                   </CRow>
                   <CRow className="mb-4">
                     <CCol lg={4}>
-                        <CFormSelect type="text" label="Presentacio" value={packaging} onChange={(e) => {   
-                            e.preventDefault();
-                            const newPackaging = e.target.value;
-                            setPackaging(newPackaging); 
-                        }}>
-                            {
-                              packagingList.length > 0 && packagingList.map((packaging) => (
-                                  <option key={packaging.id} value={packaging.id}>{packaging.name}</option>
-                              ))
-                            }
-                        </CFormSelect>
+                      <CFormSelect type="text" label="Presentacio" value={packaging} onChange={(e) => {   
+                          e.preventDefault();
+                          const newPackaging = e.target.value;
+                          setPackaging(newPackaging); 
+                      }}>
+                          {
+                            packagingList.length > 0 && packagingList.map((packaging) => (
+                                <option key={packaging.id} value={packaging.id}>{packaging.name}</option>
+                            ))
+                          }
+                      </CFormSelect>
                     </CCol>
                     <CCol lg={4}>
-                        <CFormInput type="number" label="Cantidad" value={quantity} onChange={(e) => {   
-                            e.preventDefault();
-                            const newQuantity = Number(e.target.value);
-                            setQuantity(newQuantity); 
-                        }} min="0" />
+                      <CFormInput type="number" label="Cantidad" value={quantity} onChange={(e) => {   
+                          e.preventDefault();
+                          const newQuantity = Number(e.target.value);
+                          setQuantity(newQuantity); 
+                      }} min="0" />
                     </CCol>
                     <CCol lg={4}>
                         <CFormInput type="number" label="Libras" value={weightLbs} onChange={(e) => {
@@ -279,6 +280,15 @@ const Trails = () => {
                       </CFormSelect>
                     </CCol>
                   </CRow>
+                  <CRow className="mb-4">
+                    <CCol lg={4}>
+                      <CButton color="primary" variant="outline" shape="square" size="lg" type="submit" onClick={() => {
+                        handleSubmit();
+                      }}>
+                        Save
+                      </CButton>
+                    </CCol>
+                  </CRow>
                 </CForm>
               </CCardBody>
             </CCard>
@@ -297,7 +307,7 @@ const Trails = () => {
                   </CFormSelect>
                 </CCol>
                 <CCol lg={3}>
-                  <CFormSelect label="Supplier" value={supplier} onChange={(e) => {
+                  <CFormSelect label="Proveedor" value={supplier} onChange={(e) => {
                       e.preventDefault();
                       const newSupplier = e.target.value;
                       setSupplier(newSupplier);
@@ -406,7 +416,8 @@ const Trails = () => {
                                 <CCollapse visible={details.includes(item.id)}>
                                   <div className="p-3">
                                     <h4>{item.name}</h4>
-                                    <p className="text-body-secondary">User since: {item.registered}</p>
+                                    <p className="text-body-secondary">#PO validacio: {item.validated_po}</p>
+                                    <p className="text-body-secondary">Fecha llegada: {item.arrival_date}</p>
                                     <CButton size="sm" color="info">
                                       Update
                                     </CButton>

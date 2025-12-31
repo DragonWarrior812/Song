@@ -230,10 +230,6 @@ const Production = () => {
         doc.save('Control_de_produccion_Dobladora_' + new Date().toISOString().split('T')[0] + '.pdf');
         toast.success('PDF exported successfully');
     }
-    // const formatDate = (date) => {
-    //     const [year, month, day] = date.split('-');
-    //     return `${month}-${day}`;
-    // }
     
     return (
         <CContainer>
@@ -329,21 +325,8 @@ const Production = () => {
             </CCard>
             <CRow>
                 <CCol lg={2} className="mb-4">
-                    {/* <DatePicker defaultValue={dayjs()} picker="week" size="large" onChange={(date, dateString) => {
-                        if (date) {
-                            const newStartDate = date.format('YYYY-MM-DD');
-                            const newEndDate = date.add(5, 'day').format('YYYY-MM-DD');
-                            setStartDate(newStartDate);
-                            setEndDate(newEndDate);
-                            loadTableData(newStartDate, newEndDate, searchEmployeeId);
-                          } else {
-                            setStartDate(null);
-                            setEndDate(null);
-                            loadTableData(null, null, searchEmployeeId);
-                          }
-                    }} /> */}
                     <CDatePicker
-                        locale="en-US" 
+                        locale="en-US"
                         placeholder="Select Week"
                         selectionType="week"
                         onDateChange={(date) => {
@@ -363,13 +346,10 @@ const Production = () => {
                                 toast.error('Invalid week format');
                                 return;
                             }
-
                             const year = parseInt(weekMatch[1], 10);
                             const weekNumber = parseInt(weekMatch[2], 10);
-
                             // Get Monday of the specified week
-                            const weekStart = dayjs().year(year).isoWeek(weekNumber).startOf('isoWeek');
-                            
+                            const weekStart = dayjs(`${year}-01-01`).isoWeek(weekNumber).startOf('isoWeek');
                             // Get Saturday (5 days from Monday) - for Monday to Saturday week
                             const weekEnd = weekStart.add(5, 'day');
                             
