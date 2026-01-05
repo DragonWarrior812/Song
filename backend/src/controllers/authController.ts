@@ -73,23 +73,22 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       res.status(400).json({ message: 'Email and password are required' });
       return;
     }
-
+    console.log(username, password);
     // Find user
     const [users] = await pool.query<User[]>(
       'SELECT * FROM users WHERE username = ?',
       [username]
     );
-    
+    console.log('users-------------', users);
     if (users.length === 0) {
       res.status(401).json({ message: 'Invalid credentials' });
       return;
     }
 
     const user = users[0];
-
     // Check password
     const isValidPassword = await bcrypt.compare(password, user.password);
-
+    
     if (!isValidPassword) {
       res.status(401).json({ status: 401, message: 'Invalid credentials' });
       return;

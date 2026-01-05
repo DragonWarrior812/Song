@@ -7,6 +7,14 @@ import { toast } from 'react-hot-toast';
 import { CIcon } from '@coreui/icons-react';
 import { cilTrash, cilSave, cilX, cilFile } from '@coreui/icons';
 import { useEmployeeStore } from '../../store/employeeStore';
+import { IMaskMixin } from 'react-imask';
+
+const PhoneInput = IMaskMixin(({ inputRef, ...props }) => (
+    <CFormInput
+      {...props}
+      ref={inputRef} // bind internal input
+    />
+));
 
 const Employee = () => {
     const [role, setRole] = useState('user');
@@ -202,11 +210,11 @@ const Employee = () => {
                                 />
                             </CCol>
                             <CCol lg={6}>
-                                <CFormInput 
+                                <PhoneInput 
                                     type="text" 
                                     label="Phone" 
                                     value={phone} 
-                                    autoComplete="off"
+                                    mask="+1(000)-0000"
                                     onChange={(e) => {
                                         setPhone(e.target.value);
                                     }} 
